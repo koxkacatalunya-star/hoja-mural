@@ -185,6 +185,9 @@ if(!Array.isArray(TIENDAS)){
   else { const old1=ls.get('v1'); const d=JSON.parse($('defstore').textContent); TIENDAS=[d]; if(old1&&old1.murales) ls.set('s2.'+d.id+'.mural',{tipo:'mural',centro:old1.centro,vis:0,cur:0,units:old1.murales}); }
   ls.set('tiendas2',TIENDAS);
 }
+if(!ls.get('def2')){ const d=JSON.parse($('defstore').textContent); const t=TIENDAS.find(x=>x.id===d.id||x.id.startsWith(d.id+'-')||d.id.startsWith(x.id+'-'));
+  if(t){ for(const [k,u] of Object.entries(d.hojas)) if(!t.hojas[k]||!t.hojas[k].length) t.hojas[k]=u; ls.set('tiendas2',TIENDAS); }
+  ls.set('def2',1); }
 let TID=ls.get('actual'); if(!TIENDAS.some(t=>t.id===TID)) TID=TIENDAS[0]&&TIENDAS[0].id;
 let S=null, T=null; const undoStack=[];
 const store=()=>TIENDAS.find(t=>t.id===TID);
