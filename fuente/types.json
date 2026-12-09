@@ -1,0 +1,2326 @@
+[
+{
+"id": "mural",
+"t": "Mural",
+"file": "04 MTO.HOJA MURAL",
+"src": "04_MTO.HOJA_MURAL",
+"pre": [
+"mural",
+"murales"
+],
+"rows": [
+{
+"l": "Limpieza bandeja",
+"s": [
+"limpieza de bandeja",
+"limpieza de bandejas",
+"limpieza bandeja",
+"bandeja",
+"bandejas"
+]
+},
+{
+"l": "Limpieza evaporador",
+"s": [
+"limpieza de evaporador",
+"limpieza del evaporador",
+"limpieza evaporador",
+"evaporador",
+"evaporadores"
+]
+},
+{
+"l": "Ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Iluminación",
+"s": [
+"iluminacion",
+"luz",
+"luces"
+]
+},
+{
+"l": "Colocación género",
+"s": [
+"colocacion de genero",
+"colocacion del genero",
+"colocacion genero",
+"colocacion",
+"genero"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado general mueble",
+"s": [
+"estado general del mueble",
+"estado general mueble",
+"estado general",
+"estado del mueble",
+"mueble"
+]
+}
+],
+"fields": [
+{
+"l": "Set",
+"u": "ºC",
+"f": "num",
+"s": [
+"set point",
+"setpoint",
+"set",
+"consigna",
+"punto de consigna",
+"temperatura de consigna"
+]
+},
+{
+"l": "Intervalos descarches",
+"u": "horas",
+"f": "num",
+"s": [
+"intervalo de descarches",
+"intervalo de descarche",
+"intervalos de descarches",
+"intervalos de descarche",
+"intervalos descarches",
+"intervalos",
+"intervalo"
+]
+},
+{
+"l": "Tª final descarche",
+"u": "ºC",
+"f": "num",
+"s": [
+"temperatura final de descarche",
+"temperatura final",
+"final de descarche",
+"fin de descarche",
+"final descarche",
+"final"
+]
+},
+{
+"l": "Tiempo máximo descarche",
+"u": "min",
+"f": "num",
+"s": [
+"tiempo maximo de descarche",
+"tiempo maximo",
+"duracion maxima",
+"duracion de descarche",
+"duracion",
+"tiempo"
+]
+}
+]
+},
+{
+"id": "semimural",
+"t": "Semimural",
+"file": "05 MTO.HOJA SEMIMURAL",
+"src": "05_MTO.HOJA_SEMIMURAL",
+"pre": [
+"semimural",
+"semimurales",
+"semi mural"
+],
+"rows": [
+{
+"l": "Limpieza bandeja",
+"s": [
+"limpieza de bandeja",
+"limpieza de bandejas",
+"limpieza bandeja",
+"bandeja",
+"bandejas"
+]
+},
+{
+"l": "Limpieza evaporador",
+"s": [
+"limpieza de evaporador",
+"limpieza del evaporador",
+"limpieza evaporador",
+"evaporador",
+"evaporadores"
+]
+},
+{
+"l": "Ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Iluminación",
+"s": [
+"iluminacion",
+"luz",
+"luces"
+]
+},
+{
+"l": "Colocación género",
+"s": [
+"colocacion de genero",
+"colocacion del genero",
+"colocacion genero",
+"colocacion",
+"genero"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado general mueble",
+"s": [
+"estado general del mueble",
+"estado general mueble",
+"estado general",
+"estado del mueble",
+"mueble"
+]
+}
+],
+"fields": [
+{
+"l": "Set",
+"u": "ºC",
+"f": "num",
+"s": [
+"set point",
+"setpoint",
+"set",
+"consigna",
+"punto de consigna",
+"temperatura de consigna"
+]
+},
+{
+"l": "Intervalos descarches",
+"u": "horas",
+"f": "num",
+"s": [
+"intervalo de descarches",
+"intervalo de descarche",
+"intervalos de descarches",
+"intervalos de descarche",
+"intervalos descarches",
+"intervalos",
+"intervalo"
+]
+},
+{
+"l": "Tª final descarche",
+"u": "ºC",
+"f": "num",
+"s": [
+"temperatura final de descarche",
+"temperatura final",
+"final de descarche",
+"fin de descarche",
+"final descarche",
+"final"
+]
+},
+{
+"l": "Tiempo máximo descarche",
+"u": "min",
+"f": "num",
+"s": [
+"tiempo maximo de descarche",
+"tiempo maximo",
+"duracion maxima",
+"duracion de descarche",
+"duracion",
+"tiempo"
+]
+}
+]
+},
+{
+"id": "camara",
+"t": "Cámara",
+"file": "06 MTO.HOJA CAMARA",
+"src": "06_MTO.HOJA_CAMARA",
+"pre": [
+"camara",
+"camaras"
+],
+"rows": [
+{
+"l": "Limpieza bandeja",
+"s": [
+"limpieza de bandeja",
+"limpieza de bandejas",
+"limpieza bandeja",
+"bandeja",
+"bandejas"
+]
+},
+{
+"l": "Limpieza evaporador",
+"s": [
+"limpieza de evaporador",
+"limpieza del evaporador",
+"limpieza evaporador",
+"evaporador",
+"evaporadores"
+]
+},
+{
+"l": "Ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Iluminación",
+"s": [
+"iluminacion",
+"luz",
+"luces"
+]
+},
+{
+"l": "Estado general evaporador",
+"s": [
+"estado general evaporador",
+"estado general del evaporador",
+"estado del evaporador",
+"estado evaporador"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado paneles/puerta",
+"s": [
+"estado paneles y puerta",
+"estado de paneles",
+"estado paneles",
+"paneles",
+"puerta",
+"puertas"
+]
+}
+],
+"fields": [
+{
+"l": "Set",
+"u": "ºC",
+"f": "num",
+"s": [
+"set point",
+"setpoint",
+"set",
+"consigna",
+"punto de consigna",
+"temperatura de consigna"
+]
+},
+{
+"l": "Intervalos descarches",
+"u": "horas",
+"f": "num",
+"s": [
+"intervalo de descarches",
+"intervalo de descarche",
+"intervalos de descarches",
+"intervalos de descarche",
+"intervalos descarches",
+"intervalos",
+"intervalo"
+]
+},
+{
+"l": "Tª final descarche",
+"u": "ºC",
+"f": "num",
+"s": [
+"temperatura final de descarche",
+"temperatura final",
+"final de descarche",
+"fin de descarche",
+"final descarche",
+"final"
+]
+},
+{
+"l": "Tiempo máximo descarche",
+"u": "min",
+"f": "num",
+"s": [
+"tiempo maximo de descarche",
+"tiempo maximo",
+"duracion maxima",
+"duracion de descarche",
+"duracion",
+"tiempo"
+]
+}
+]
+},
+{
+"id": "obrador",
+"t": "Obrador",
+"file": "07 MTO.HOJA OBRADOR",
+"src": "07_MTO.HOJA_OBRADOR",
+"pre": [
+"obrador",
+"obradores"
+],
+"rows": [
+{
+"l": "Limpieza bandeja",
+"s": [
+"limpieza de bandeja",
+"limpieza de bandejas",
+"limpieza bandeja",
+"bandeja",
+"bandejas"
+]
+},
+{
+"l": "Limpieza evaporador",
+"s": [
+"limpieza de evaporador",
+"limpieza del evaporador",
+"limpieza evaporador",
+"evaporador",
+"evaporadores"
+]
+},
+{
+"l": "Ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Iluminación",
+"s": [
+"iluminacion",
+"luz",
+"luces"
+]
+},
+{
+"l": "Estado general evaporador",
+"s": [
+"estado general evaporador",
+"estado general del evaporador",
+"estado del evaporador",
+"estado evaporador"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado paneles/puerta",
+"s": [
+"estado paneles y puerta",
+"estado de paneles",
+"estado paneles",
+"paneles",
+"puerta",
+"puertas"
+]
+}
+],
+"fields": [
+{
+"l": "Set",
+"u": "ºC",
+"f": "num",
+"s": [
+"set point",
+"setpoint",
+"set",
+"consigna",
+"punto de consigna",
+"temperatura de consigna"
+]
+},
+{
+"l": "Intervalos descarches",
+"u": "horas",
+"f": "num",
+"s": [
+"intervalo de descarches",
+"intervalo de descarche",
+"intervalos de descarches",
+"intervalos de descarche",
+"intervalos descarches",
+"intervalos",
+"intervalo"
+]
+},
+{
+"l": "Tª final descarche",
+"u": "ºC",
+"f": "num",
+"s": [
+"temperatura final de descarche",
+"temperatura final",
+"final de descarche",
+"fin de descarche",
+"final descarche",
+"final"
+]
+},
+{
+"l": "Tiempo máximo descarche",
+"u": "min",
+"f": "num",
+"s": [
+"tiempo maximo de descarche",
+"tiempo maximo",
+"duracion maxima",
+"duracion de descarche",
+"duracion",
+"tiempo"
+]
+}
+]
+},
+{
+"id": "climaext",
+"t": "Clima exterior",
+"file": "08 MTO.CLIMA EXTERIOR",
+"src": "08_MTO.CLIMA_EXTERIOR",
+"pre": [
+"clima exterior",
+"exterior",
+"unidad exterior",
+"clima"
+],
+"rows": [
+{
+"l": "Limpieza condensador",
+"s": [
+"limpieza de condensador",
+"limpieza del condensador",
+"limpieza condensador",
+"limpieza"
+]
+},
+{
+"l": "Estado condensador",
+"s": [
+"estado del condensador",
+"estado condensador",
+"condensador"
+]
+},
+{
+"l": "Revisar ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Revisar aislamiento",
+"s": [
+"revisar aislamiento",
+"aislamiento",
+"aislamientos"
+]
+},
+{
+"l": "Tª Aspiración",
+"k": "val",
+"u": "ºC",
+"s": [
+"temperatura de aspiracion",
+"temperatura aspiracion",
+"aspiracion"
+]
+},
+{
+"l": "Tª Descarga",
+"k": "val",
+"u": "ºC",
+"s": [
+"temperatura de descarga",
+"temperatura descarga",
+"descarga"
+]
+},
+{
+"l": "Estado silentblocks/soportes",
+"s": [
+"estado silentblocks",
+"estado de silentblocks",
+"silentblocks",
+"silentblock",
+"silent blocks",
+"silenblocks",
+"silent",
+"soportes"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+}
+],
+"fields": [
+{
+"l": "Estado conductos y rejas",
+"f": "txt",
+"s": [
+"estado conductos y rejas",
+"estado de conductos",
+"conductos y rejas",
+"conductos",
+"rejas"
+]
+},
+{
+"l": "Cambio correa (si procede)",
+"f": "txt",
+"s": [
+"cambio de correa",
+"cambio correa"
+]
+},
+{
+"l": "Consumo",
+"f": "num3",
+"u": "A",
+"s": [
+"consumo",
+"consumos",
+"amperios"
+]
+},
+{
+"l": "Modelo correa (si hay)",
+"f": "txt",
+"s": [
+"modelo de correa",
+"modelo correa"
+]
+}
+]
+},
+{
+"id": "climaint",
+"t": "Clima interior",
+"file": "09 MTO.CLIMA INTERIOR",
+"src": "09_MTO.CLIMA_INTERIOR",
+"pre": [
+"clima interior",
+"interior",
+"unidad interior",
+"clima"
+],
+"rows": [
+{
+"l": "Limpieza o cambio filtro",
+"s": [
+"limpieza o cambio de filtro",
+"limpieza o cambio filtro",
+"cambio de filtro",
+"cambio filtro",
+"limpieza de filtro",
+"limpieza filtro",
+"filtros",
+"filtro"
+]
+},
+{
+"l": "Revisar estado evaporador",
+"s": [
+"revisar estado evaporador",
+"estado del evaporador",
+"estado evaporador",
+"evaporador"
+]
+},
+{
+"l": "Revisar ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Limpieza carátula",
+"s": [
+"limpieza de caratula",
+"limpieza caratula",
+"caratula",
+"caratulas"
+]
+},
+{
+"l": "Tª Aspiración",
+"k": "val",
+"u": "ºC",
+"s": [
+"temperatura de aspiracion",
+"temperatura aspiracion",
+"aspiracion"
+]
+},
+{
+"l": "Tª Impulsión",
+"k": "val",
+"u": "ºC",
+"s": [
+"temperatura de impulsion",
+"temperatura impulsion",
+"impulsion"
+]
+},
+{
+"l": "Limpieza bandeja y desagüe",
+"s": [
+"limpieza bandeja y desague",
+"limpieza de bandeja",
+"limpieza bandeja",
+"bandeja",
+"desague"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+}
+],
+"fields": [
+{
+"l": "Estado conductos y rejas",
+"f": "txt",
+"s": [
+"estado conductos y rejas",
+"estado de conductos",
+"conductos y rejas",
+"conductos",
+"rejas"
+]
+},
+{
+"l": "Pulverizar antibacterias",
+"f": "txt",
+"s": [
+"pulverizar antibacterias",
+"antibacterias",
+"antibacteriano",
+"pulverizar"
+]
+},
+{
+"l": "Modelo correa y cambio",
+"f": "txt",
+"s": [
+"modelo correa y cambio",
+"modelo de correa",
+"modelo correa",
+"cambio correa",
+"correa"
+]
+},
+{
+"l": "Revisar SET y modo",
+"f": "setmod",
+"s": [
+"revisar set y modo",
+"set y modo",
+"revisar set",
+"set",
+"consigna"
+]
+}
+]
+},
+{
+"id": "hielo",
+"t": "Máquina de hielo",
+"file": "12 MTO.HOJA MAQUINA DE HIELO",
+"src": "12_MTO.HOJA_MAQUINA_DE_HIELO",
+"pre": [
+"maquina de hielo",
+"maquina hielo",
+"hielo",
+"maquina"
+],
+"rows": [
+{
+"l": "Limpieza condensador",
+"s": [
+"limpieza de condensador",
+"limpieza condensador",
+"condensador"
+]
+},
+{
+"l": "Ventilador y eje",
+"s": [
+"ventilador y eje",
+"ventilador",
+"ventiladores",
+"eje"
+]
+},
+{
+"l": "Engrase micro llenado",
+"s": [
+"engrase micro llenado",
+"engrase del micro",
+"engrase",
+"micro llenado",
+"micro"
+]
+},
+{
+"l": "Filtro agua (si hay)",
+"s": [
+"filtro de agua",
+"filtro agua",
+"filtro"
+]
+},
+{
+"l": "Estado general máquina",
+"s": [
+"estado general de la maquina",
+"estado general maquina",
+"estado de la maquina",
+"estado general"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado general silo",
+"s": [
+"estado general del silo",
+"estado general silo",
+"estado del silo",
+"silo"
+]
+}
+],
+"fields": [
+{
+"l": "Regulación disyuntor",
+"f": "num",
+"u": "A",
+"s": [
+"regulacion del disyuntor",
+"regulacion disyuntor",
+"disyuntor"
+]
+},
+{
+"l": "Consumo reductora",
+"f": "num",
+"u": "A",
+"s": [
+"consumo de la reductora",
+"consumo reductora",
+"reductora"
+]
+},
+{
+"l": "Consumo máquina general",
+"f": "num",
+"u": "A",
+"s": [
+"consumo maquina general",
+"consumo de la maquina",
+"consumo general",
+"consumo maquina",
+"consumo"
+]
+},
+{
+"l": "Revisión cal",
+"f": "txt",
+"s": [
+"revision de cal",
+"revision cal",
+"cal"
+]
+}
+]
+},
+{
+"id": "autonomas",
+"t": "Autónomas",
+"file": "13 MTO.HOJA AUTONOMAS",
+"src": "13_MTO.HOJA_AUTONOMAS",
+"pre": [
+"autonomas",
+"autonoma",
+"autonomo",
+"autonomos"
+],
+"rows": [
+{
+"l": "Limpieza bandeja",
+"s": [
+"limpieza de bandeja",
+"limpieza de bandejas",
+"limpieza bandeja",
+"bandeja",
+"bandejas"
+]
+},
+{
+"l": "Limpieza evaporador",
+"s": [
+"limpieza de evaporador",
+"limpieza del evaporador",
+"limpieza evaporador",
+"evaporador",
+"evaporadores"
+]
+},
+{
+"l": "Ventiladores",
+"s": [
+"ventiladores",
+"ventilador",
+"revisar ventiladores"
+]
+},
+{
+"l": "Iluminación",
+"s": [
+"iluminacion",
+"luz",
+"luces"
+]
+},
+{
+"l": "Estado general evaporador",
+"s": [
+"estado general evaporador",
+"estado general del evaporador",
+"estado del evaporador",
+"estado evaporador"
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"ruido",
+"vibraciones",
+"vibracion"
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+]
+},
+{
+"l": "Estado general mueble",
+"s": [
+"estado general del mueble",
+"estado general mueble",
+"estado general",
+"estado del mueble",
+"mueble"
+]
+}
+],
+"fields": [
+{
+"l": "Set",
+"u": "ºC",
+"f": "num",
+"s": [
+"set point",
+"setpoint",
+"set",
+"consigna",
+"punto de consigna",
+"temperatura de consigna"
+]
+},
+{
+"l": "Intervalos descarches",
+"u": "horas",
+"f": "num",
+"s": [
+"intervalo de descarches",
+"intervalo de descarche",
+"intervalos de descarches",
+"intervalos de descarche",
+"intervalos descarches",
+"intervalos",
+"intervalo"
+]
+},
+{
+"l": "Tª final descarche",
+"u": "ºC",
+"f": "num",
+"s": [
+"temperatura final de descarche",
+"temperatura final",
+"final de descarche",
+"fin de descarche",
+"final descarche",
+"final"
+]
+},
+{
+"l": "Tiempo máximo descarche",
+"u": "min",
+"f": "num",
+"s": [
+"tiempo maximo de descarche",
+"tiempo maximo",
+"duracion maxima",
+"duracion de descarche",
+"duracion",
+"tiempo"
+]
+}
+]
+},
+{
+"id": "central",
+"t": "Central",
+"file": "10 MTO.CENTRAL",
+"src": "10_MTO.CENTRAL_POSITIVA_1",
+"kind": "grid",
+"pre": [
+"central",
+"centrales"
+],
+"head": [
+{
+"k": "H0",
+"l": "Central",
+"name": 1
+},
+{
+"k": "H1",
+"l": "Fecha",
+"date": 1
+},
+{
+"k": "H2",
+"l": "Marca",
+"cfg": 1
+},
+{
+"k": "H3",
+"l": "Modelo",
+"cfg": 1
+},
+{
+"k": "H4",
+"l": "Nº serie",
+"cfg": 1
+},
+{
+"k": "H5",
+"l": "Gas",
+"cfg": 1,
+"s": [
+"gas",
+"refrigerante"
+]
+},
+{
+"k": "H6",
+"l": "Kg",
+"cfg": 1,
+"u": "kg",
+"s": [
+"kilos",
+"kilogramos",
+"kg",
+"carga"
+]
+}
+],
+"hp": [
+[
+[
+2,
+"H0"
+],
+[
+6,
+"H1",
+" "
+]
+],
+[
+[
+3,
+"H2"
+],
+[
+7,
+"H3",
+"+"
+]
+],
+[
+[
+1,
+"H4",
+" "
+]
+],
+[
+[
+4,
+"H5"
+],
+[
+11,
+"H6",
+"+"
+]
+]
+],
+"rows": [
+{
+"l": "Compresor 1",
+"s": [
+"compresor 1"
+],
+"r": 2,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "aceite",
+"l": "Nivel aceite",
+"s": [
+"nivel de aceite",
+"nivel aceite",
+"aceite"
+]
+},
+{
+"c": 7,
+"id": "preso",
+"l": "Presostatos",
+"s": [
+"regulacion de presostatos",
+"regulacion presostatos",
+"presostatos",
+"presostato"
+]
+},
+{
+"c": 8,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 9,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos",
+"ruido"
+]
+}
+]
+},
+{
+"l": "Compresor 2",
+"s": [
+"compresor 2"
+],
+"r": 3,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "aceite",
+"l": "Nivel aceite",
+"s": [
+"nivel de aceite",
+"nivel aceite",
+"aceite"
+]
+},
+{
+"c": 7,
+"id": "preso",
+"l": "Presostatos",
+"s": [
+"regulacion de presostatos",
+"regulacion presostatos",
+"presostatos",
+"presostato"
+]
+},
+{
+"c": 8,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 9,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos",
+"ruido"
+]
+}
+]
+},
+{
+"l": "Compresor 3",
+"s": [
+"compresor 3"
+],
+"r": 4,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "aceite",
+"l": "Nivel aceite",
+"s": [
+"nivel de aceite",
+"nivel aceite",
+"aceite"
+]
+},
+{
+"c": 7,
+"id": "preso",
+"l": "Presostatos",
+"s": [
+"regulacion de presostatos",
+"regulacion presostatos",
+"presostatos",
+"presostato"
+]
+},
+{
+"c": 8,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 9,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos",
+"ruido"
+]
+}
+]
+},
+{
+"l": "Nivel líquido",
+"s": [
+"nivel de liquido",
+"nivel liquido",
+"liquido"
+],
+"r": 8,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Nivel aceite",
+"s": [
+"nivel de aceite",
+"nivel aceite",
+"aceite"
+],
+"r": 9,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Presión evaporación",
+"s": [
+"presion de evaporacion",
+"presion evaporacion",
+"presion de baja",
+"baja"
+],
+"r": 10,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "Bar"
+}
+]
+},
+{
+"l": "Presión condensación",
+"s": [
+"presion de condensacion",
+"presion condensacion",
+"presion de alta",
+"alta"
+],
+"r": 11,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "Bar"
+}
+]
+},
+{
+"l": "Consigna evaporación",
+"s": [
+"consigna de evaporacion",
+"consigna evaporacion"
+],
+"r": 12,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "ºC"
+}
+]
+},
+{
+"l": "Consigna descarga",
+"s": [
+"consigna de descarga",
+"consigna descarga"
+],
+"r": 13,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "ºC"
+}
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"vibraciones"
+],
+"r": 14,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Test acidez aceite",
+"s": [
+"test de acidez",
+"test acidez",
+"acidez"
+],
+"r": 15,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+],
+"r": 16,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+}
+],
+"extra": []
+},
+{
+"id": "condensador",
+"t": "Condensador",
+"file": "11 MTO.CONDENSADOR",
+"src": "11_MTO.CONDENSADOR",
+"kind": "grid",
+"pre": [
+"condensador",
+"condensadores"
+],
+"head": [
+{
+"k": "H0",
+"l": "Condensador",
+"name": 1
+},
+{
+"k": "H1",
+"l": "Fecha",
+"date": 1
+},
+{
+"k": "H2",
+"l": "Marca",
+"cfg": 1
+},
+{
+"k": "H3",
+"l": "Modelo",
+"cfg": 1
+},
+{
+"k": "H4",
+"l": "Nº serie",
+"cfg": 1
+},
+{
+"k": "G1_10",
+"l": "Modelo correas",
+"cfg": 1,
+"s": [
+"modelo de correas",
+"modelo correas",
+"modelo de correa",
+"modelo correa"
+]
+}
+],
+"hp": [
+[
+[
+0,
+"H0",
+"+"
+],
+[
+5,
+"H1",
+" "
+]
+],
+[
+[
+1,
+"H2"
+],
+[
+5,
+"H3"
+]
+],
+[
+[
+2,
+"H4"
+]
+]
+],
+"rows": [
+{
+"l": "Turbina 1",
+"s": [
+"turbina 1",
+"ventilador 1"
+],
+"r": 3,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "engrase",
+"l": "Engrase eje",
+"s": [
+"engrase de eje",
+"engrase del eje",
+"engrase eje",
+"engrase"
+]
+},
+{
+"c": 7,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 8,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos"
+]
+},
+{
+"c": 9,
+"id": "correas",
+"l": "Estado correas",
+"s": [
+"estado de correas",
+"estado correas",
+"correas",
+"correa"
+]
+},
+{
+"c": 11,
+"id": "si",
+"l": "Cambio correas SI",
+"x": 1
+},
+{
+"c": 13,
+"id": "no",
+"l": "Cambio correas NO",
+"x": 1
+}
+]
+},
+{
+"l": "Turbina 2",
+"s": [
+"turbina 2",
+"ventilador 2"
+],
+"r": 4,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "engrase",
+"l": "Engrase eje",
+"s": [
+"engrase de eje",
+"engrase del eje",
+"engrase eje",
+"engrase"
+]
+},
+{
+"c": 7,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 8,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos"
+]
+},
+{
+"c": 9,
+"id": "correas",
+"l": "Estado correas",
+"s": [
+"estado de correas",
+"estado correas",
+"correas",
+"correa"
+]
+},
+{
+"c": 11,
+"id": "si",
+"l": "Cambio correas SI",
+"x": 1
+},
+{
+"c": 13,
+"id": "no",
+"l": "Cambio correas NO",
+"x": 1
+}
+]
+},
+{
+"l": "Turbina 3",
+"s": [
+"turbina 3",
+"ventilador 3"
+],
+"r": 5,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "r",
+"l": "R",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "s",
+"l": "S",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 5,
+"id": "t",
+"l": "T",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 6,
+"id": "engrase",
+"l": "Engrase eje",
+"s": [
+"engrase de eje",
+"engrase del eje",
+"engrase eje",
+"engrase"
+]
+},
+{
+"c": 7,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 8,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos"
+]
+},
+{
+"c": 9,
+"id": "correas",
+"l": "Estado correas",
+"s": [
+"estado de correas",
+"estado correas",
+"correas",
+"correa"
+]
+},
+{
+"c": 11,
+"id": "si",
+"l": "Cambio correas SI",
+"x": 1
+},
+{
+"c": 13,
+"id": "no",
+"l": "Cambio correas NO",
+"x": 1
+}
+]
+},
+{
+"l": "Turbina 4",
+"s": [
+"turbina 4",
+"ventilador 4"
+],
+"r": 6,
+"cols": [
+{
+"c": 1,
+"id": "marca",
+"l": "Marca",
+"cfg": 1,
+"s": [
+"marca"
+]
+},
+{
+"c": 2,
+"id": "modelo",
+"l": "Modelo",
+"cfg": 1,
+"s": [
+"modelo"
+]
+},
+{
+"c": 3,
+"id": "rst",
+"l": "Consumo",
+"u": "A",
+"grp": "consumo"
+},
+{
+"c": 4,
+"id": "engrase",
+"l": "Engrase eje",
+"s": [
+"engrase de eje",
+"engrase del eje",
+"engrase eje",
+"engrase"
+]
+},
+{
+"c": 5,
+"id": "silent",
+"l": "Silent blocks",
+"s": [
+"estado silent blocks",
+"silent blocks",
+"silentblocks",
+"silenblocks",
+"silent"
+]
+},
+{
+"c": 6,
+"id": "vib",
+"l": "Vibraciones y ruidos",
+"s": [
+"vibraciones y ruidos",
+"vibraciones",
+"ruidos"
+]
+},
+{
+"c": 7,
+"id": "correas",
+"l": "Estado correas",
+"s": [
+"estado de correas",
+"estado correas",
+"correas",
+"correa"
+]
+},
+{
+"c": 9,
+"id": "si",
+"l": "Cambio correas SI",
+"x": 1
+},
+{
+"c": 11,
+"id": "no",
+"l": "Cambio correas NO",
+"x": 1
+}
+]
+},
+{
+"l": "Limpieza condensador",
+"s": [
+"limpieza del condensador",
+"limpieza de condensador",
+"limpieza condensador",
+"limpieza"
+],
+"r": 9,
+"cols": [
+{
+"c": 1,
+"id": "cepillo",
+"l": "Cepillo",
+"x": 1,
+"s": [
+"cepillo"
+]
+},
+{
+"c": 2,
+"id": "bufadora",
+"l": "Bufadora",
+"x": 1,
+"s": [
+"bufadora",
+"sopladora",
+"soplador"
+]
+},
+{
+"c": 3,
+"id": "aire",
+"l": "Compresor aire",
+"x": 1,
+"s": [
+"compresor de aire",
+"compresor aire",
+"aire comprimido"
+]
+},
+{
+"c": 4,
+"id": "n2",
+"l": "Nitrógeno",
+"x": 1,
+"s": [
+"nitrogeno"
+]
+}
+]
+},
+{
+"l": "Entrada aire",
+"s": [
+"entrada de aire",
+"entrada aire",
+"temperatura de entrada",
+"entrada"
+],
+"r": 10,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "ºC"
+}
+]
+},
+{
+"l": "Salida aire",
+"s": [
+"salida de aire",
+"salida aire",
+"temperatura de salida",
+"salida"
+],
+"r": 11,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": "ºC"
+}
+]
+},
+{
+"l": "Estado silentblocks",
+"s": [
+"estado silentblocks",
+"estado de silentblocks",
+"silentblocks",
+"silent blocks",
+"silenblocks",
+"silent"
+],
+"r": 12,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Ruidos y vibraciones",
+"s": [
+"ruidos y vibraciones",
+"ruidos",
+"vibraciones"
+],
+"r": 13,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Estado general",
+"s": [
+"estado general"
+],
+"r": 14,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Repaso fugas",
+"s": [
+"repaso de fugas",
+"repaso fugas",
+"fugas",
+"fuga"
+],
+"r": 15,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Estado aletas",
+"s": [
+"estado de aletas",
+"estado aletas",
+"aletas"
+],
+"r": 16,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+},
+{
+"l": "Conductos",
+"s": [
+"conductos",
+"conducto"
+],
+"r": 17,
+"cols": [
+{
+"c": 1,
+"id": "v",
+"l": "",
+"u": ""
+}
+]
+}
+],
+"obs": [
+9,
+5
+]
+}
+]
