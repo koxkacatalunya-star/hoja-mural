@@ -116,7 +116,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <details>
     <summary>Tiendas, centro y murales</summary>
     <div class="vbtns" style="margin:8px 0">
-      <label class="btn pri" for="wfile" style="display:inline-flex;align-items:center">Añadir tienda desde su Word</label>
+      <label class="btn pri" for="wfile" style="display:inline-flex;align-items:center">Añadir tienda o murales desde un Word</label>
       <input type="file" id="wfile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       <button class="btn" id="link">Copiar enlace de esta tienda</button>
       <button class="btn" id="delt">Quitar esta tienda</button>
@@ -369,6 +369,7 @@ function syncStore(){ const i=TIENDAS.findIndex(t=>t.id===TID); if(i>=0){ TIENDA
 function addStore(cfg){
   let id=slug(cfg.centro); const ex=TIENDAS.findIndex(t=>t.id===id);
   const t={id,centro:cfg.centro,murales:cfg.murales};
+  if(ex>=0 && cfg.merge){ const old=TIENDAS[ex].murales.slice(); cfg.murales.forEach(m=>{ const i=old.findIndex(o=>o.nombre===m.nombre); if(i>=0) old[i]=m; else old.push(m); }); t.murales=old; }
   if(ex>=0){ TIENDAS[ex]=t; const st=ls.get('s.'+id); if(st&&st.murales){ const fresh=newState(t); fresh.murales.forEach(m=>{ const o=st.murales.find(x=>x.nombre===m.nombre); if(o){ m.v=o.v; m.obs=o.obs; } }); ls.set('s.'+id,fresh); } }
   else TIENDAS.push(t);
   ls.set('tiendas',TIENDAS); return id;
@@ -437,7 +438,7 @@ $('delt').onclick=()=>{ if(TIENDAS.length<2){ toast('Tiene que quedar al menos u
   ls.del('s.'+TID); TIENDAS=TIENDAS.filter(t=>t.id!==TID); ls.set('tiendas',TIENDAS); $('delt').dataset.sure=''; $('delt').textContent='Quitar esta tienda'; loadStore(TIENDAS[0].id); render(); toast('Tienda quitada'); };
 $('wfile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const cfg=await parseStoreDocx(await f.arrayBuffer()); if(!cfg.murales.length) throw new Error('no encuentro murales en ese Word');
-    save(); const id=addStore(cfg); loadStore(id); render(); show(['Tienda añadida: '+cfg.centro+' ('+cfg.murales.length+' murales)']); toast('Tienda añadida'); }
+    save(); cfg.merge=true; const n0=(TIENDAS.find(t=>t.id===slug(cfg.centro))||{murales:[]}).murales.length; const id=addStore(cfg); loadStore(id); render(); show([(n0?'Tienda actualizada: ':'Tienda añadida: ')+cfg.centro+' ('+S.murales.length+' murales en total)']); toast(n0?'Murales añadidos a la tienda':'Tienda añadida'); }
   catch(err){ toast('No he podido leer el Word: '+(err.message||err)); } };
 async function parseStoreDocx(buf){
   const z=await JSZip.loadAsync(buf); const dp=new DOMParser(); const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
