@@ -6,5 +6,5 @@ defstore=open(os.path.join(here,'defstore.json')).read() if os.path.exists(os.pa
 p=open(os.path.join(here,'web2.html')).read()
 jz=open('/tmp/nodetest/node_modules/jszip/dist/jszip.min.js').read().replace('</script','<\\/script')
 safe=lambda s: s.replace('<','\\u003c')
-out=p.replace('%%TYPES%%',safe(json.dumps(types,ensure_ascii=False))).replace('%%TPLS%%',json.dumps(tpls)).replace('%%DEFSTORE%%',safe(defstore)).replace('%%JSZIP%%',jz).replace('%%CORE%%',open(os.path.join(here,'core2.js')).read())
+out=p.replace('%%TYPES%%',safe(json.dumps(types,ensure_ascii=False))).replace('%%TPLS%%',json.dumps(tpls)).replace('%%DEFSTORE%%',safe(defstore)).replace('%%JSZIP%%',jz).replace('%%JSPDF%%',open('/tmp/nodetest/node_modules/jspdf/dist/jspdf.umd.min.js').read().replace('</script','<\\/script')).replace('%%PDF%%',open(os.path.join(here,'pdf.js')).read()).replace('%%CORE%%',open(os.path.join(here,'core2.js')).read())
 open(os.path.join(here,'..','index.html'),'w').write(out); print(len(out))

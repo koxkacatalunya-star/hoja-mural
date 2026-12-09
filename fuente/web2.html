@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 </main>
 
 <div class="bar">
-  <button class="btn" id="share">Enviar</button><button class="btn" id="copy">Copiar</button>
+  <button class="btn" id="share">Enviar PDF</button><button class="btn" id="copy">Copiar</button>
   <button class="btn pri" id="dl">Descargar Word</button>
 </div>
 <div id="msg" role="status"></div>
@@ -163,9 +163,11 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <script type="application/json" id="tpls">%%TPLS%%</script>
 <script type="application/json" id="defstore">%%DEFSTORE%%</script>
 <script>%%JSZIP%%</script>
+<script>%%JSPDF%%</script>
 <script>
 const TYPES=JSON.parse(document.getElementById('types').textContent);
 %%CORE%%
+%%PDF%%
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -412,12 +414,16 @@ async function makeFile(){
   return new File([blob],name,{type:blob.type});
 }
 $('dl').onclick=async()=>{ if(!S) return; try{ const f=await makeFile(); const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Hoja descargada'); }catch(e){ toast('No se pudo generar el Word: '+(e.message||e)); } };
-$('share').onclick=async()=>{ if(!S) return; try{ const f=await makeFile();
+async function makePdfFile(){
+  const d=makePdfDoc(S,T,S.centro+(S.oper?'     OPERARIO: '+S.oper:''));
+  const f=(S.units.map(m=>m.v[isGrid(T)?0:S.vis].fecha).find(Boolean))||hoy();
+  const name=(T.file+' - '+S.centro+' - '+f+(S.oper?' - '+S.oper:'')).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
+  return new File([d.output('blob')],name,{type:'application/pdf'});
+}
+$('share').onclick=async()=>{ if(!S) return; try{ const f=await makePdfFile();
   if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:f.name,text:T.t+' · '+S.centro});
-  else { const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
-    toast('Word descargado. Adjúntalo desde Descargas en el mensaje que se abre');
-    if(navigator.share){ try{ await navigator.share({title:f.name,text:resumen()+'\n\n(Adjunto: '+f.name+')'}); }catch(_){} } } }
-  catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir: '+(e.message||e)); } };
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Este navegador no comparte archivos: PDF descargado'); } }
+  catch(e){ if(e.name!=='AbortError') toast('No se pudo enviar: '+(e.message||e)); } };
 
 /* micrófono del navegador (Chrome Android, Safari iPhone) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
