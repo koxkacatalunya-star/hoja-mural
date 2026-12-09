@@ -375,7 +375,7 @@ $('cfg').addEventListener('change',e=>{ const t=e.target, m=S.units[+t.dataset.c
 $('cfg').addEventListener('click',e=>{ const d=e.target.dataset.del; if(d==null) return;
   snap(); S.units.splice(+d,1); S.cur=Math.max(0,Math.min(S.cur,S.units.length-1)); save(); render(); toast('Equipo quitado (Deshacer lo recupera)'); });
 $('addm').onclick=()=>{ if(!S) return; snap(); S.units.push(newUnit(T)); S.cur=S.units.length-1; save(); render(); };
-$('reset').onclick=()=>{ if(!S) return; snap(); S.units.forEach(m=>{ m.v=[emptyVisit(T),emptyVisit(T)]; m.obs=''; }); S.vis=0; S.cur=0; save(); render(); toast('Hoja nueva. Deshacer la recupera.'); };
+$('reset').onclick=()=>{ if(!S) return; snap(); S.units.forEach(m=>{ m.v=[emptyVisit(T),emptyVisit(T)]; m.obs=''; }); S.vis=0; S.cur=0; save(); render(); show(['Hoja nueva: borradas fechas, marcas, valores y observaciones de '+T.t+' ('+S.units.length+' equipos)']); $('sheet').scrollIntoView({behavior:'smooth'}); toast('Hoja nueva. Deshacer la recupera.'); };
 $('link').onclick=async()=>{ const t=store(); if(!t) return; save(); const u=location.origin+location.pathname+'#t='+await encStore(t);
   try{ await navigator.clipboard.writeText(u); toast('Enlace copiado: pégalo en WhatsApp al operario'); }
   catch(e){ $('say').value=u; toast('Copia el enlace del cuadro de texto'); } };
