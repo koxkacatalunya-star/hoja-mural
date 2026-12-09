@@ -26,6 +26,8 @@ h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;let
 header{background:var(--coldbg);color:#fff;padding:14px max(4vw,14px) 12px}
 header h1{margin:0;font-size:26px;line-height:1.05}
 .hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.hrow select{background:#fff;color:#0b2230;border:0;border-radius:8px;padding:10px;font:600 16px Barlow;flex:1 1 200px;min-height:44px}
+.hrow input::placeholder{color:rgba(255,255,255,.8)}
 .hrow input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;flex:1 1 180px}
 .seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
 .seg button{background:transparent;color:#fff;border:0;padding:10px 14px;font:600 15px Barlow;min-height:44px}
@@ -89,8 +91,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <header>
   <h1>Hoja mural · mantenimiento</h1>
   <div class="hrow">
-    <input id="centro" aria-label="Centro" placeholder="Centro">
-    <input id="oper" aria-label="Operario" placeholder="Operario (tu nombre)" style="flex:1 1 140px">
+    <select id="tienda" aria-label="Tienda"></select>
+    <input id="oper" aria-label="Operario" placeholder="Tu nombre" style="flex:1 1 140px">
     <div class="seg" role="group" aria-label="Columna de visita"><button id="v0">Visita 1</button><button id="v1">Visita 2</button></div>
   </div>
 </header>
@@ -112,7 +114,15 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <article class="sheet" id="sheet"></article>
 
   <details>
-    <summary>Configurar centro y murales</summary>
+    <summary>Tiendas, centro y murales</summary>
+    <div class="vbtns" style="margin:8px 0">
+      <label class="btn pri" for="wfile" style="display:inline-flex;align-items:center">Añadir tienda desde su Word</label>
+      <input type="file" id="wfile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <button class="btn" id="link">Copiar enlace de esta tienda</button>
+      <button class="btn" id="delt">Quitar esta tienda</button>
+    </div>
+    <label class="meta" for="centro">Centro (sale en la cabecera del Word)</label>
+    <input id="centro" placeholder="Centro" style="margin-bottom:8px">
     <p class="meta">Nombre · Marca y modelo · Nº de serie. Los parámetros por defecto se copian al empezar cada visita.</p>
     <div id="cfg"></div>
     <div class="vbtns" style="margin-top:10px">
@@ -144,13 +154,39 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <script>
 %%CORE%%
 {
-const KEY='hojaMuralVoz.v1';
-let S; try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
-if(!S||!S.murales) S=newState();
+const P='hojaMuralVoz.';
+const ls={get(k){ try{ return JSON.parse(localStorage.getItem(P+k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(P+k,JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(P+k); }catch(e){} }};
+const slug=s=>deacc(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tienda';
+let TIENDAS=ls.get('tiendas');
+if(!Array.isArray(TIENDAS)||!TIENDAS.length) TIENDAS=[{id:slug(DEFAULT_CFG.centro),centro:DEFAULT_CFG.centro,murales:DEFAULT_CFG.murales}];
+let TID=ls.get('actual'); if(!TIENDAS.some(t=>t.id===TID)) TID=TIENDAS[0].id;
+const old=ls.get('v1'); if(old&&old.murales&&!ls.get('s.'+TIENDAS[0].id)){ ls.set('s.'+TIENDAS[0].id,old); if(old.oper) ls.set('oper',old.oper); ls.del('v1'); }
+let S;
+function loadStore(id){
+  const t=TIENDAS.find(x=>x.id===id)||TIENDAS[0]; TID=t.id; ls.set('actual',TID);
+  const st=ls.get('s.'+TID);
+  S = (st&&st.murales) ? st : newState(t);
+  S.oper = ls.get('oper')||'';
+}
+loadStore(TID);
+function storeFromState(){ return {id:TID, centro:S.centro, murales:S.murales.map(m=>({nombre:m.nombre,modelo:m.modelo,serie:m.serie,def:m.def.slice()}))}; }
+function syncStore(){ const i=TIENDAS.findIndex(t=>t.id===TID); if(i>=0){ TIENDAS[i]=storeFromState(); ls.set('tiendas',TIENDAS); } }
+function addStore(cfg){
+  let id=slug(cfg.centro); const ex=TIENDAS.findIndex(t=>t.id===id);
+  const t={id,centro:cfg.centro,murales:cfg.murales};
+  if(ex>=0){ TIENDAS[ex]=t; const st=ls.get('s.'+id); if(st&&st.murales){ const fresh=newState(t); fresh.murales.forEach(m=>{ const o=st.murales.find(x=>x.nombre===m.nombre); if(o){ m.v=o.v; m.obs=o.obs; } }); ls.set('s.'+id,fresh); } }
+  else TIENDAS.push(t);
+  ls.set('tiendas',TIENDAS); return id;
+}
+/* enlace con la tienda dentro: #t=base64url(json) */
+function encStore(){ const j=JSON.stringify({c:S.centro,m:S.murales.map(m=>[m.nombre,m.modelo,m.serie,m.def.join(';')])}); return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function decStore(s){ const j=JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))); return {centro:String(j.c), murales:j.m.map(a=>({nombre:String(a[0]),modelo:String(a[1]),serie:String(a[2]),def:String(a[3]).split(';')}))}; }
+(function(){ const h=location.hash.match(/[#&]t=([A-Za-z0-9_-]+)/); if(!h) return;
+  try{ const id=addStore(decStore(h[1])); const d0=slug(DEFAULT_CFG.centro); if(id!==d0 && !ls.get('s.'+d0)){ TIENDAS=TIENDAS.filter(t=>t.id!==d0); ls.set('tiendas',TIENDAS); } loadStore(id); history.replaceState(null,'',location.pathname); setTimeout(()=>toast('Tienda cargada: '+S.centro),300); }catch(e){ setTimeout(()=>toast('El enlace de tienda no es válido'),300); } })();
 const undoStack=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(){ ls.set('s.'+TID,S); syncStore(); }
 function snap(){ undoStack.push(JSON.stringify(S)); if(undoStack.length>40) undoStack.shift(); }
 function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>m.classList.remove('show'),2600); }
 const fmt=x=>String(x).replace('.',',');
@@ -158,6 +194,7 @@ function prog(m){ const v=m.v[S.vis]; const n=v.est.filter(Boolean).length; retu
 
 function render(){
   $('centro').value=S.centro;
+  $('tienda').innerHTML=TIENDAS.map(t=>`<option value="${esc(t.id)}"${t.id===TID?' selected':''}>${esc(t.centro)}</option>`).join('');
   $('v0').classList.toggle('on',S.vis===0); $('v1').classList.toggle('on',S.vis===1);
   $('chips').innerHTML=S.murales.map((m,i)=>`<button class="chip${i===S.cur?' on':''}" data-i="${i}"><span class="dot ${prog(m)}"></span>${esc(m.nombre.replace(/^MURAL\s+/i,''))}</button>`).join('');
   const on=$('chips').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -195,7 +232,36 @@ $('closeh').onclick=()=>$('modal').classList.remove('show');
 $('modal').onclick=e=>{ if(e.target.id==='modal') $('modal').classList.remove('show'); };
 $('v0').onclick=()=>{ S.vis=0; save(); render(); };
 $('v1').onclick=()=>{ S.vis=1; save(); render(); };
-$('centro').onchange=e=>{ S.centro=e.target.value; save(); };
+$('centro').onchange=e=>{ S.centro=e.target.value; save(); render(); };
+$('tienda').onchange=e=>{ save(); undoStack.length=0; loadStore(e.target.value); render(); show(['Tienda: '+S.centro]); };
+$('link').onclick=async()=>{ const u=location.origin+location.pathname+'#t='+encStore();
+  try{ await navigator.clipboard.writeText(u); toast('Enlace copiado: pégalo en WhatsApp a los operarios'); }
+  catch(e){ $('say').value=u; toast('Copia el enlace del cuadro de texto'); } };
+$('delt').onclick=()=>{ if(TIENDAS.length<2){ toast('Tiene que quedar al menos una tienda'); return; }
+  if($('delt').dataset.sure!==TID){ $('delt').dataset.sure=TID; $('delt').textContent='Pulsa otra vez para quitar '+S.centro; return; }
+  ls.del('s.'+TID); TIENDAS=TIENDAS.filter(t=>t.id!==TID); ls.set('tiendas',TIENDAS); $('delt').dataset.sure=''; $('delt').textContent='Quitar esta tienda'; loadStore(TIENDAS[0].id); render(); toast('Tienda quitada'); };
+$('wfile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const cfg=await parseStoreDocx(await f.arrayBuffer()); if(!cfg.murales.length) throw new Error('no encuentro murales en ese Word');
+    save(); const id=addStore(cfg); loadStore(id); render(); show(['Tienda añadida: '+cfg.centro+' ('+cfg.murales.length+' murales)']); toast('Tienda añadida'); }
+  catch(err){ toast('No he podido leer el Word: '+(err.message||err)); } };
+async function parseStoreDocx(buf){
+  const z=await JSZip.loadAsync(buf); const dp=new DOMParser(); const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const txt=el=>[...el.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+  let centro='';
+  for(const n of Object.keys(z.files).filter(n=>/^word\/header\d*\.xml$/.test(n))){ const m=deacc(txt(dp.parseFromString(await z.file(n).async('string'),'application/xml'))); const raw=txt(dp.parseFromString(await z.file(n).async('string'),'application/xml')); const i=m.indexOf('centro:'); if(i>=0){ centro=raw.slice(i+7).replace(/OPERARIO:.*$/i,'').trim(); break; } }
+  const doc=dp.parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
+  const body=doc.getElementsByTagNameNS(W,'body')[0]; const murales=[]; let cur=null;
+  for(const tb of [...body.children].filter(e=>e.localName==='tbl')){
+    const rows=[...tb.children].filter(e=>e.localName==='tr').map(tr=>[...tr.children].filter(e=>e.localName==='tc').map(txt));
+    const all=rows.flat().join(' '); const low=deacc(all);
+    if(rows.length===1&&rows[0].length===1&&all.trim()&&!/marca|serie|fecha/.test(low)){ cur={nombre:all.trim(),modelo:'',serie:'',def:DEF_PARAMS.slice()}; murales.push(cur); }
+    else if(cur&&/marca y modelo|serie/.test(low)){ rows.forEach(r=>{ const t=r.join(' '), l=deacc(t); if(l.includes('modelo')) cur.modelo=t.split(':').slice(1).join(':').trim(); if(l.includes('serie')) cur.serie=t.split(':').slice(1).join(':').trim(); }); }
+    else if(cur&&/fecha/.test(low)){ rows.forEach(r=>{ const l=deacc(r[0]||''); const k=/^set/.test(l)?0:/intervalo/.test(l)?1:/final/.test(l)?2:/tiempo/.test(l)?3:-1; if(k<0) return; const v=(r[1]||'').match(/-?\d+(?:[.,]\d+)?/); if(v) cur.def[k]=v[0].replace(',','.'); }); }
+  }
+  if(!centro) centro=f_name_fallback();
+  return {centro, murales};
+  function f_name_fallback(){ return 'Tienda '+(TIENDAS.length+1); }
+}
 $('chips').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ S.cur=+b.dataset.i; save(); render(); } };
 $('sheet').addEventListener('click',e=>{
   const m=S.murales[S.cur], v=m.v[S.vis];
@@ -251,7 +317,7 @@ $('share').onclick=async()=>{ try{ const f=await makeFile();
   if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:f.name,text:'Hoja mural · '+S.centro}); }
   else { $('dl').click(); toast('Este móvil no permite compartir archivos: se ha descargado'); } }
   catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir: '+(e.message||e)); } };
-$('oper').value=S.oper||''; $('oper').onchange=e=>{ S.oper=e.target.value.trim(); save(); };
+$('oper').value=S.oper||''; $('oper').onchange=e=>{ S.oper=e.target.value.trim(); ls.set('oper',S.oper); save(); };
 
 /* micrófono del navegador (Chrome Android, Safari iPhone) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
