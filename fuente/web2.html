@@ -97,6 +97,9 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .xb.on{background:var(--cold);border-color:var(--cold);color:#fff}
 .row .u{display:flex;align-items:center;gap:6px}.row .u input{width:90px}
 .hrow+.hrow{margin-top:8px}
+.ctab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}.ctab th,.ctab td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}.ctab td.n{text-align:right;white-space:nowrap}
+.ctab tr.bad td{background:rgba(224,100,43,.16)}.ctab tr.bad td:last-child{color:var(--inc);font-weight:700}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;color:#fff}.tag.i{background:var(--inc)}.tag.ic{background:var(--cor)}
 </style>
 </head>
 <body>
@@ -134,6 +137,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
       <label class="btn pri" for="wfile" style="display:inline-flex;align-items:center">Añadir hojas desde Word</label>
       <input type="file" id="wfile" multiple accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
       <button class="btn" id="link">Copiar enlace de esta tienda</button>
+      <label class="btn" for="cfile" style="display:inline-flex;align-items:center">Comparar hoja recibida</label>
+      <input type="file" id="cfile" accept=".pdf,.docx,application/pdf" hidden>
       <button class="btn" id="delt">Quitar esta tienda</button>
     </div>
     <p class="meta">Puedes elegir varios Word a la vez (murales, cámaras, central…). Si el «CENTRO» es nuevo se crea la tienda; si ya existe, se añaden sus equipos.</p>
@@ -153,6 +158,18 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <button class="btn pri" id="dl">Descargar Word</button>
 </div>
 <div id="msg" role="status"></div>
+<div class="modal" id="cmp"><div style="max-width:760px;width:100%;max-height:88vh;overflow:auto">
+  <h2 class="cond" style="margin:0 0 4px;font-size:24px" id="cmpt">Comparativa</h2>
+  <div id="cmpb"></div>
+  <details style="margin-top:10px"><summary>Tolerancias</summary><div id="tolb" class="gg" style="margin-top:8px"></div></details>
+  <div class="vbtns" style="margin-top:10px"><button class="btn" id="cmpcopy">Copiar comparativa</button><button class="btn pri" id="cmpclose">Cerrar</button></div>
+</div></div>
+<div class="modal" id="miss"><div style="max-width:520px;max-height:80vh;overflow:auto">
+  <h2 class="cond" style="margin:0 0 6px;font-size:24px">Faltan puntos por marcar</h2>
+  <p class="meta">Márcalos (o di «no aplica») antes de enviar la hoja:</p>
+  <ul id="missl" style="padding-left:18px"></ul>
+  <button class="btn pri" id="missclose" style="width:100%">Volver a la hoja</button>
+</div></div>
 <div class="modal" id="modal"><div>
   <h2 class="cond" style="margin:0 0 6px;font-size:24px">Qué puedo decir</h2>
   <div class="help" id="helptxt"></div>
@@ -211,9 +228,9 @@ function mergeImport(r){
   let id=slug(r.centro||'tienda'); let t=TIENDAS.find(x=>x.id===id)||TIENDAS.find(x=>x.id.startsWith(id+'-')||id.startsWith(x.id+'-')); if(t) id=t.id;
   if(!t){ t={id,centro:r.centro||'Tienda',hojas:{}}; TIENDAS.push(t); }
   const list=t.hojas[r.tipo]||(t.hojas[r.tipo]=[]);
-  r.units.forEach(u=>{ const i=list.findIndex(x=>x.nombre===u.nombre); if(i>=0){ if(u.def&&list[i].def&&u.def.every(x=>!x)) u=Object.assign({},u,{def:list[i].def}); list[i]=u; } else list.push(u); });
+  r.units.forEach(u=>{ const i=list.findIndex(x=>x.nombre===u.nombre); if(i>=0){ if(u.def&&list[i].def&&u.def.every(x=>!x)) u=Object.assign({},u,{def:list[i].def}); if((!u.ref||!Object.keys(u.ref).length)&&list[i].ref) u=Object.assign({},u,{ref:list[i].ref}); list[i]=u; } else list.push(u); });
   const k='s2.'+id+'.'+r.tipo, st=ls.get(k);
-  if(st&&st.units){ const TT=TMAP[r.tipo]; list.forEach(u=>{ const m=st.units.find(x=>x.nombre===u.nombre); if(m){ Object.assign(m,u.cfg?{cfg:u.cfg}:{modelo:u.modelo,serie:u.serie,def:u.def}); } else st.units.push(newUnit(TT,u)); }); ls.set(k,st); }
+  if(st&&st.units){ const TT=TMAP[r.tipo]; list.forEach(u=>{ const m=st.units.find(x=>x.nombre===u.nombre); if(m){ Object.assign(m,u.cfg?{cfg:u.cfg}:{modelo:u.modelo,serie:u.serie,def:u.def}); if(u.ref) m.ref=u.ref; } else st.units.push(newUnit(TT,u)); }); ls.set(k,st); }
   ls.set('tiendas2',TIENDAS); return id;
 }
 loadSheet(TID);
@@ -223,7 +240,7 @@ const b64u=u8=>{ let s=''; u8.forEach(b=>s+=String.fromCharCode(b)); return btoa
 const unb64u=s=>{ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
 async function pipe(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function encStore(t){
-  const h={}; for(const [k,list] of Object.entries(t.hojas)) h[k]=list.map(u=>u.def?Object.assign({},u,{def:u.def.map(()=>'')}):u);
+  const h={}; for(const [k,list] of Object.entries(t.hojas)) h[k]=list.map(u=>{ const x=Object.assign({},u); delete x.ref; if(x.def) x.def=x.def.map(()=>''); return x; });
   const u8=new TextEncoder().encode(JSON.stringify({c:t.centro,h}));
   if(window.CompressionStream){ try{ return 'z'+b64u(await pipe(u8,new CompressionStream('deflate-raw'))); }catch(e){} }
   return 'j'+b64u(u8);
@@ -414,17 +431,55 @@ async function makeFile(){
   const name=(T.file+' - '+S.centro+' - '+f+(S.oper?' - '+S.oper:'')).replace(/[\\/:*?"<>|]+/g,'-')+'.docx';
   return new File([blob],name,{type:blob.type});
 }
-$('dl').onclick=async()=>{ if(!S) return; try{ const f=await makeFile(); const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Hoja descargada'); }catch(e){ toast('No se pudo generar el Word: '+(e.message||e)); } };
+$('dl').onclick=async()=>{ if(!S||!checkSend()) return; try{ const f=await makeFile(); const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Hoja descargada'); }catch(e){ toast('No se pudo generar el Word: '+(e.message||e)); } };
 async function makePdfFile(){
   const d=makePdfDoc(S,T,S.centro+(S.oper?'     OPERARIO: '+S.oper:''));
   const f=(S.units.map(m=>m.v[isGrid(T)?0:S.vis].fecha).find(Boolean))||hoy();
   const name=(T.file+' - '+S.centro+' - '+f+(S.oper?' - '+S.oper:'')).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
   return new File([d.output('blob')],name,{type:'application/pdf'});
 }
-$('share').onclick=async()=>{ if(!S) return; try{ const f=await makePdfFile();
+$('share').onclick=async()=>{ if(!S||!checkSend()) return; try{ const f=await makePdfFile();
   if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:f.name,text:T.t+' · '+S.centro});
   else { const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Este navegador no comparte archivos: PDF descargado'); } }
   catch(e){ if(e.name!=='AbortError') toast('No se pudo enviar: '+(e.message||e)); } };
+
+function checkSend(){ const l=missing(T,S); if(!l.length) return true;
+  $('missl').innerHTML=l.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')+(l.length>40?`<li>… y ${l.length-40} más</li>`:''); $('miss').classList.add('show'); return false; }
+$('missclose').onclick=()=>$('miss').classList.remove('show');
+/* ---------- comparativa ---------- */
+let TOL=Object.assign({},DEF_TOL,ls.get('tol')||{}), LASTCMP=null;
+function renderTol(){ $('tolb').innerHTML=Object.entries(TOL).map(([u,t])=>`<div><label>${esc(u||'otros')} (${t.a!=null?'±':'± %'})</label><input data-tol="${esc(u)}" value="${esc(fmtN(t.a!=null?t.a:t.p))}" inputmode="decimal"></div>`).join(''); }
+$('tolb').addEventListener('change',e=>{ const u=e.target.dataset.tol; if(u==null) return; const x=e.target.value.replace(',','.'); if(!ISNUM(x)) return; TOL[u]=TOL[u].a!=null?{a:+x}:{p:+x}; ls.set('tol',TOL); if(LASTCMP) showCmp(LASTCMP); });
+function findStore(c){ const id=slug(c||''); return TIENDAS.find(x=>x.id===id)||TIENDAS.find(x=>x.id.startsWith(id+'-')||id.startsWith(x.id+'-')); }
+function showCmp(d){
+  LASTCMP=d; const TT=TMAP[d.t]; if(!TT){ toast('Tipo de hoja desconocido'); return; }
+  const st=findStore(d.c); const refs=st&&st.hojas[d.t]||[];
+  const txt=[TT.t+' · '+d.c+(d.o?' · Operario: '+d.o:'')]; let nbad=0;
+  const html=d.u.map(u=>{
+    const vi=isGrid(TT)?0:d.vis; const v=u.v[vi]||u.v[0]; const ref=refs.find(x=>x.nombre===u.n);
+    const ms=measures(TT,v).filter(x=>x.val!==''||refOf(TT,ref,x.key)!=='');
+    const rows=ms.map(x=>{ const r=refOf(TT,ref,x.key), bad=outOfTol(r,x.val,x.u,TOL); if(bad) nbad++;
+      const dif=ISNUM(r)&&ISNUM(x.val)?(+x.val-+r):null;
+      if(bad) txt.push('  ⚠ '+u.n+' · '+x.label+': medido '+fmtN(x.val)+' '+x.u+' / referencia '+fmtN(r)+' '+x.u);
+      return `<tr class="${bad?'bad':''}"><td>${esc(x.label)}</td><td class="n">${r!==''?esc(fmtN(r)+' '+x.u):'–'}</td><td class="n">${x.val!==''?esc(fmtN(x.val)+' '+x.u):'<i>vacío</i>'}</td><td class="n">${dif==null?'':esc((dif>0?'+':'')+fmtN(Math.round(dif*100)/100))}</td></tr>`; }).join('');
+    let inc=[];
+    if(isGrid(TT)){ gridCells(TT).forEach(x=>{ const val=(v.g||{})[x.key]; if(val&&/INCID|MAL|CORREG/i.test(val)) inc.push(`<span class="tag i">${esc(val)}</span> ${esc(x.r.l+' · '+x.c.l)}`); }); }
+    else TT.rows.forEach((r,ri)=>{ const s=v.est[ri]; if(s==='i'||s==='ic'||s==='c') inc.push(`<span class="tag ${s==='i'?'i':'ic'}">${s==='i'?'Incidencia':'Corregida'}</span> ${esc(r.l)}`); });
+    inc.forEach(x=>txt.push('  • '+u.n+' · '+x.replace(/<[^>]+>/g,'')));
+    if(u.obs) txt.push('  Obs. '+u.n+': '+u.obs.replace(/\n/g,' / '));
+    return `<h3 style="margin:14px 0 2px">${esc(u.n)}</h3><div class="meta">${esc(v.fecha||'sin fecha')}${v.t0?' · rellenado de '+esc(v.t0)+' a '+esc(v.t1):''}${ref?'':' · <b>sin referencia en tu tienda</b>'}</div>
+      ${rows?`<table class="ctab"><tr><th>Medida</th><th>Referencia</th><th>Medido</th><th>Dif.</th></tr>${rows}</table>`:''}
+      ${inc.length?`<div>${inc.join('<br>')}</div>`:''}${u.obs?`<p class="meta">Observaciones: ${esc(u.obs)}</p>`:''}`; }).join('');
+  $('cmpt').textContent='Comparativa · '+TT.t+' · '+d.c;
+  $('cmpb').innerHTML=`<p class="meta">${d.o?'Operario: '+esc(d.o)+' · ':''}${isGrid(TT)?'':'Visita '+(d.vis+1)+' · '}<b style="color:var(--inc)">${nbad} valor(es) fuera de tolerancia</b>${st?'':' · No tienes esta tienda: sin referencias'}</p>`+html;
+  txt.splice(1,0,nbad+' valor(es) fuera de tolerancia');
+  $('cmpcopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(txt.join('\n')); toast('Comparativa copiada'); }catch(e){ toast('No se pudo copiar'); } };
+  renderTol(); $('cmp').classList.add('show'); $('cmp').firstElementChild.scrollTop=0;
+}
+$('cmpclose').onclick=()=>$('cmp').classList.remove('show');
+$('cfile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const d=await readPayload(JSZip,await f.arrayBuffer()); if(!d){ toast('Esa hoja no tiene datos de la app (¿es de antes de hoy o está editada?)'); return; } showCmp(d); }
+  catch(err){ toast('No se pudo leer: '+(err.message||err)); } };
 
 /* micrófono del navegador (Chrome Android, Safari iPhone) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

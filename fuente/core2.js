@@ -12,13 +12,14 @@ function newUnit(T, u){
   u = u || {};
   return {nombre:u.nombre||(T.t.toUpperCase()+' NUEVO'), modelo:u.modelo||'', serie:u.serie||'',
     def:(u.def||T.fields&&T.fields.map(()=>'')||[]).slice(), cfg:Object.assign({}, u.cfg||{}),
-    v:[emptyVisit(T), emptyVisit(T)], obs:''};
+    v:[emptyVisit(T), emptyVisit(T)], obs:'', ref:Object.assign({}, u.ref||{})};
 }
 function newState(T, centro, units){ return {tipo:T.id, centro, vis:0, cur:0, units:(units||[]).map(u=>newUnit(T,u))}; }
-function unitCfg(T, m){ return isGrid(T) ? {nombre:m.nombre, cfg:Object.assign({},m.cfg)} : {nombre:m.nombre, modelo:m.modelo, serie:m.serie, def:m.def.slice()}; }
+function unitCfg(T, m){ const r=Object.assign({},m.ref||{}); return isGrid(T) ? {nombre:m.nombre, cfg:Object.assign({},m.cfg), ref:r} : {nombre:m.nombre, modelo:m.modelo, serie:m.serie, def:m.def.slice(), ref:r}; }
 function touch(T, m, vi){
   const v=m.v[vi];
   if(!v.fecha) v.fecha=hoy();
+  const d=new Date(), hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); if(!v.t0) v.t0=hm; v.t1=hm;
   if(isGrid(T)){ for(const [k,x] of Object.entries(m.cfg||{})) if(v.g[k]==null||v.g[k]==='') v.g[k]=x; }
   else v.par=v.par.map((p,i)=>p===''?(m.def[i]||''):p);
 }
@@ -253,6 +254,7 @@ async function buildDocx(JSZip, tplBytes, state, centroTxt){
   });
   doc=doc.replace('%%BODY%%',blocks.join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'));
   zip.file('word/document.xml',doc);
+  const cf=zip.file('docProps/core.xml'); if(cf){ let cx=await cf.async('string'); cx=cx.replace(/<dc:description>[\s\S]*?<\/dc:description>|<dc:description\/>/,''); cx=cx.replace('</cp:coreProperties>','<dc:description>'+payload(state)+'</dc:description></cp:coreProperties>'); zip.file('docProps/core.xml',cx); }
   for(const n of Object.keys(zip.files).filter(n=>/^word\/header\d*\.xml$/.test(n))){
     const h=await zip.file(n).async('string'); if(h.includes('{{CENTRO}}')) zip.file(n,h.replace('{{CENTRO}}',xesc(centroTxt)));
   }
@@ -296,16 +298,63 @@ async function parseDocx(JSZip, buf, fileName){
     const tb=tables[0]||[];
     T.rows.forEach(r=>r.cols.forEach(c=>{ if(c.cfg){ const v=((tb[r.r]||[])[c.c]||'').trim(); if(v) cfg['G'+r.r+'_'+c.c]=v; } }));
     T.head.forEach(h=>{ if(h.k[0]==='G'){ const [r,c]=h.k.slice(1).split('_').map(Number); const v=((tb[r]||[])[c]||'').trim(); if(v) cfg[h.k]=v; } });
-    units.push({nombre:(T.t.toUpperCase()+' '+(nombre||'')).trim(), cfg});
+    const ref={}; T.rows.forEach(r=>r.cols.forEach(c=>{ if(c.cfg||c.x||c.id==='rst') return; const v=((tb[r.r]||[])[c.c]||'').match(/-?\d+(?:[.,]\d+)?/); if(v) ref['G'+r.r+'_'+c.c]=v[0].replace(',','.'); }));
+    units.push({nombre:(T.t.toUpperCase()+' '+(nombre||'')).trim(), cfg, ref});
   } else {
     let cur=null;
     for(const rows of tables){
       const all=rows.flat().join(' '), low=deacc(all);
       if(rows.length===1&&rows[0].length===1&&!/marca|serie|fecha/.test(low)){ let nm=all.trim().replace(/\s+/g,' ')||T.t.toUpperCase(); if(units.some(u=>u.nombre===nm)) nm=nm+' '+(units.filter(u=>u.nombre.startsWith(nm)).length+1); cur={nombre:nm,modelo:'',serie:'',def:T.fields.map(()=>'')}; units.push(cur); }
       else if(cur&&/marca y modelo|serie/.test(low)){ rows.forEach(r=>{ const t=r.join(' '), l=deacc(t); if(l.includes('modelo')) cur.modelo=t.split(':').slice(1).join(':').trim(); if(l.includes('serie')) cur.serie=t.split(':').slice(1).join(':').replace(/\s+/g,' ').trim(); }); }
-      else if(cur&&/fecha/.test(low)&&rows.length>=14){ T.fields.forEach((f,k)=>{ if(f.f!=='num') return; const r=rows[10+k]||[]; const v=(r[1]||'').match(/-?\s?\d+(?:[.,]\d+)?/); if(v) cur.def[k]=v[0].replace(/\s/g,'').replace(',','.'); }); }
+      else if(cur&&/fecha/.test(low)&&rows.length>=14){ T.fields.forEach((f,k)=>{ if(f.f!=='num') return; const r=rows[10+k]||[]; const v=(r[1]||'').match(/-?\s?\d+(?:[.,]\d+)?/); if(v) cur.def[k]=v[0].replace(/\s/g,'').replace(',','.'); });
+        cur.ref={}; T.rows.forEach((r,ri)=>{ if(r.k!=='val') return; const v=((rows[2+ri]||[])[1]||'').match(/-?\d+(?:[.,]\d+)?/); if(v) cur.ref['R'+ri]=v[0].replace(',','.'); });
+        T.fields.forEach((f,k)=>{ if(f.f!=='num3') return; const n=((rows[10+k]||[])[1]||'').match(/-?\d+(?:[.,]\d+)?/g)||[]; n.slice(0,3).forEach((x,s)=>cur.ref['P'+k+'_'+s]=x.replace(',','.')); }); }
     }
   }
   return {centro, tipo, units};
+}
+/* ---------- datos ocultos para la comparativa ---------- */
+function b64uEnc(str){ const u8=new TextEncoder().encode(str); let s=''; u8.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64uDec(s){ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))); }
+function payload(S){ return 'HMV:'+b64uEnc(JSON.stringify({v:1,t:S.tipo,c:S.centro,o:S.oper||'',vis:S.vis||0,u:S.units.map(m=>({n:m.nombre,v:m.v,obs:m.obs}))})); }
+async function readPayload(JSZip, buf){
+  const u8=new Uint8Array(buf); let txt;
+  if(u8[0]===0x50&&u8[1]===0x4b){ const z=await JSZip.loadAsync(buf); const f=z.file('docProps/core.xml'); txt=f?await f.async('string'):''; }
+  else { txt=''; for(let i=0;i<u8.length;i+=65536) txt+=String.fromCharCode.apply(null,u8.subarray(i,i+65536)); }
+  const m=txt.match(/HMV:([A-Za-z0-9_-]+)/); if(!m) return null;
+  return JSON.parse(b64uDec(m[1]));
+}
+/* valores medidos comparables de un equipo en una visita: [{key,label,u,val}] */
+function measures(T, v){
+  const out=[];
+  if(isGrid(T)){ gridCells(T).forEach(x=>{ if(x.c.cfg||x.c.x||x.c.id==='rst') return; const u=x.c.u||''; if(!u&&!ISNUM(v.g[x.key])) return; out.push({key:x.key,label:x.r.l+(x.c.l?' · '+x.c.l:''),u,val:v.g[x.key]||''}); }); }
+  else {
+    T.rows.forEach((r,ri)=>{ if(r.k==='val') out.push({key:'R'+ri,label:r.l,u:r.u,val:v.est[ri]||''}); });
+    T.fields.forEach((f,k)=>{ if(f.f==='num') out.push({key:'P'+k,label:f.l,u:f.u,val:v.par[k]||''});
+      if(f.f==='num3'){ const a=String(v.par[k]||'').split('|'); [0,1,2].forEach(s=>out.push({key:'P'+k+'_'+s,label:f.l+' '+'RST'[s],u:f.u,val:a[s]||''})); }
+      if(f.f==='setmod'){ const a=String(v.par[k]||'').split('|'); out.push({key:'P'+k+'_0',label:'Set',u:'ºC',val:a[0]||''}); } });
+  }
+  return out;
+}
+function refOf(T, unit, key){ if(!unit) return ''; if(!isGrid(T)&&/^P\d+$/.test(key)){ const k=+key.slice(1); if(unit.def&&unit.def[k]) return unit.def[k]; } return (unit.ref||{})[key]||''; }
+const DEF_TOL={'ºC':{a:1},'horas':{a:0},'min':{a:5},'A':{p:10},'Bar':{p:10},'':{p:10}};
+function outOfTol(ref, val, u, tol){ if(!ISNUM(ref)||!ISNUM(val)) return false; const t=(tol||DEF_TOL)[u]||(tol||DEF_TOL)['']||{p:10}; const d=Math.abs(+val-+ref);
+  return t.a!=null ? d>+t.a+1e-9 : d>Math.abs(+ref)*(+t.p)/100+1e-9; }
+/* puntos sin rellenar (para no dejar enviar) */
+function missing(T, S){
+  const out=[];
+  S.units.forEach(m=>{
+    if(isGrid(T)){ const g=Object.assign({},m.cfg,m.v[0].g);
+      if(!m.v[0].fecha) out.push(m.nombre+': sin fecha');
+      T.rows.forEach(r=>{ const st=r.cols.filter(isStateCol); if(!st.length) return;
+        const used=r.cols.length===1||r.cols.some(c=>!c.cfg&&g['G'+r.r+'_'+c.c]);
+        if(!used) { if(r.cols.length>1) return; }
+        const miss=st.filter(c=>!g['G'+r.r+'_'+c.c]); if(miss.length) out.push(m.nombre+' · '+r.l+(r.cols.length>1?': '+miss.map(c=>c.l).join(', '):'')); });
+    } else { const v=m.v[S.vis];
+      const miss=T.rows.filter((r,ri)=>!r.k&&!v.est[ri]).map(r=>r.l);
+      if(miss.length) out.push(m.nombre+': '+miss.join(', '));
+    }
+  });
+  return out;
 }
 if(typeof module!=='undefined') module.exports={TYPES,TMAP,newState,newUnit,unitCfg,interpret,buildDocx,hoy,parseDocx,detectType};

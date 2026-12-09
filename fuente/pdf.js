@@ -39,7 +39,7 @@ function makePdfDoc(S, T, centroTxt){
   S.units.forEach((m, ui) => {
     if(ui) doc.addPage(); stamp();
     if(!grid){
-      title(m.nombre, 'Marca y modelo: '+(m.modelo||'')+'     Núm. serie: '+(m.serie||''));
+      title(m.nombre, 'Marca y modelo: '+(m.modelo||'')+'     Núm. serie: '+(m.serie||'')+(m.v[S.vis].t0?'     Rellenado: '+m.v[S.vis].t0+' – '+m.v[S.vis].t1:''));
       const vv = m.v;
       const mark = (s,k) => k==='ok'?(s==='ok'?'X':s==='na'?'-':''):k==='i'?((s==='i'||s==='ic')?'X':''):((s==='ic'||s==='c')?'X':'');
       const rows = [['', 'Visita 1: '+(vv[0].fecha||''), '', '', 'Visita 2: '+(vv[1].fecha||''), '', ''], {cells:['ESTADO','OK','I','C','OK','I','C'], bold:1, fill:1}];
@@ -54,7 +54,7 @@ function makePdfDoc(S, T, centroTxt){
       obs(m);
     } else {
       const g = Object.assign({}, m.cfg, m.v[0].g);
-      title(m.nombre, T.head.filter(h=>!h.name).map(h => h.l+': '+(h.date?(m.v[0].fecha||''):(g[h.k]||''))).join('     '));
+      title(m.nombre, T.head.filter(h=>!h.name).map(h => h.l+': '+(h.date?(m.v[0].fecha||''):(g[h.k]||''))).join('     ')+(m.v[0].t0?'     Rellenado: '+m.v[0].t0+' – '+m.v[0].t1:''));
       const multi = T.rows.filter(r => r.cols.length>1 && !r.cols.every(c=>c.x));
       if(multi.length){
         const cl = multi[0].cols.filter(c=>!c.x||c.id==='si');
@@ -75,5 +75,6 @@ function makePdfDoc(S, T, centroTxt){
       obs(m);
     }
   });
+  doc.setProperties({subject: payload(S), title: T.t+' - '+centroTxt});
   return doc;
 }
