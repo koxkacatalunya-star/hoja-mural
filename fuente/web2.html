@@ -211,7 +211,7 @@ function mergeImport(r){
   let id=slug(r.centro||'tienda'); let t=TIENDAS.find(x=>x.id===id)||TIENDAS.find(x=>x.id.startsWith(id+'-')||id.startsWith(x.id+'-')); if(t) id=t.id;
   if(!t){ t={id,centro:r.centro||'Tienda',hojas:{}}; TIENDAS.push(t); }
   const list=t.hojas[r.tipo]||(t.hojas[r.tipo]=[]);
-  r.units.forEach(u=>{ const i=list.findIndex(x=>x.nombre===u.nombre); if(i>=0) list[i]=u; else list.push(u); });
+  r.units.forEach(u=>{ const i=list.findIndex(x=>x.nombre===u.nombre); if(i>=0){ if(u.def&&list[i].def&&u.def.every(x=>!x)) u=Object.assign({},u,{def:list[i].def}); list[i]=u; } else list.push(u); });
   const k='s2.'+id+'.'+r.tipo, st=ls.get(k);
   if(st&&st.units){ const TT=TMAP[r.tipo]; list.forEach(u=>{ const m=st.units.find(x=>x.nombre===u.nombre); if(m){ Object.assign(m,u.cfg?{cfg:u.cfg}:{modelo:u.modelo,serie:u.serie,def:u.def}); } else st.units.push(newUnit(TT,u)); }); ls.set(k,st); }
   ls.set('tiendas2',TIENDAS); return id;
@@ -223,7 +223,8 @@ const b64u=u8=>{ let s=''; u8.forEach(b=>s+=String.fromCharCode(b)); return btoa
 const unb64u=s=>{ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
 async function pipe(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function encStore(t){
-  const u8=new TextEncoder().encode(JSON.stringify({c:t.centro,h:t.hojas}));
+  const h={}; for(const [k,list] of Object.entries(t.hojas)) h[k]=list.map(u=>u.def?Object.assign({},u,{def:u.def.map(()=>'')}):u);
+  const u8=new TextEncoder().encode(JSON.stringify({c:t.centro,h}));
   if(window.CompressionStream){ try{ return 'z'+b64u(await pipe(u8,new CompressionStream('deflate-raw'))); }catch(e){} }
   return 'j'+b64u(u8);
 }
