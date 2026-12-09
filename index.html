@@ -737,7 +737,9 @@ async function makeFile(){
 $('dl').onclick=async()=>{ if(!S) return; try{ const f=await makeFile(); const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Hoja descargada'); }catch(e){ toast('No se pudo generar el Word: '+(e.message||e)); } };
 $('share').onclick=async()=>{ if(!S) return; try{ const f=await makeFile();
   if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:f.name,text:T.t+' · '+S.centro});
-  else { $('dl').click(); toast('Este móvil no permite compartir archivos: se ha descargado'); } }
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+    toast('Word descargado. Adjúntalo desde Descargas en el mensaje que se abre');
+    if(navigator.share){ try{ await navigator.share({title:f.name,text:resumen()+'\n\n(Adjunto: '+f.name+')'}); }catch(_){} } } }
   catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir: '+(e.message||e)); } };
 
 /* micrófono del navegador (Chrome Android, Safari iPhone) */
