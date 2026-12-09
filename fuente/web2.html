@@ -269,7 +269,7 @@ function sheetChk(m){
   const tg=(r,s)=>{ const b=(k,cls,lab,onq)=>`<button class="${cls}${onq?' on':''}" data-r="${r}" data-k="${k}" aria-pressed="${onq}">${lab}</button>`;
     return `<div class="tg">${b('ok','ok','OK',s==='ok')}${b('i','i','I',s==='i'||s==='ic')}${b('c','c','C',s==='ic'||s==='c')}${b('na','na','–',s==='na')}</div>`; };
   const field=(f,i)=>{ const a=String(v.par[i]||'').split('|');
-    if(f.f==='num') return `<div><label>${esc(f.l)}</label><div class="u">${inp(`data-p="${i}"`,v.par[i],m.def[i]||'','decimal')}<span>${f.u}</span></div></div>`;
+    if(f.f==='num') return `<div><label>${esc(f.l)}${m.def[i]&&!v.par[i]?` · <small>habitual ${esc(fmtN(m.def[i]))}</small>`:''}</label><div class="u">${inp(`data-p="${i}"`,v.par[i],'','decimal')}<span>${f.u}</span></div></div>`;
     if(f.f==='num3') return `<div class="wide"><label>${esc(f.l)} (R · S · T)</label><div class="u">${[0,1,2].map(k=>inp(`data-p="${i}" data-s="${k}"`,a[k],'','decimal')+`<span>${f.u}</span>`).join('')}</div></div>`;
     if(f.f==='setmod') return `<div class="wide"><label>${esc(f.l)}</label><div class="u"><span>Set</span>${inp(`data-p="${i}" data-s="0"`,a[0],'','decimal')}<span>ºC · modo</span>${inp(`data-p="${i}" data-s="1"`,a[1],'Frío / Calor')}</div></div>`;
     return `<div class="wide"><label>${esc(f.l)}</label><div class="u">${inp(`data-p="${i}"`,v.par[i],'')}<button class="btn sm" data-q="${i}" data-v="OK">OK</button><button class="btn sm" data-q="${i}" data-v="-">–</button></div></div>`; };
