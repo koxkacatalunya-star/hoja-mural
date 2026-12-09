@@ -1,6 +1,6 @@
-# Hoja mural por voz
+# Mantenimiento por voz (Koxka)
 
-App web para rellenar desde el móvil, hablando, la hoja de mantenimiento de murales (04 MTO.HOJA MURAL) y descargarla en Word con el formato original.
+App web para rellenar desde el móvil, hablando, las hojas de mantenimiento (murales, semimurales, cámaras, obrador, clima, central, condensador, máquina de hielo y autónomas) y sacarlas en Word con el formato original o en PDF.
 
-- `index.html`: la app (un solo archivo, funciona sin servidor).
-- `fuente/`: código fuente y plantilla Word usados para generar `index.html`.
+- `index.html`: la app (un solo archivo).
+- `fuente/`: código fuente, tipos de hoja (`types.json`) y plantillas Word. `python3 fuente/build.py` regenera `index.html`.
