@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja mural por voz</title>
+<meta name="theme-color" content="#0a6e9c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="x-claude-search" content="Formulario móvil para rellenar por voz la hoja de mantenimiento de murales frigoríficos: estado de limpieza, ventiladores, iluminación, fugas y parámetros de descarche de cada mueble. El técnico dicta frases y la app marca las casillas, luego descarga la hoja en Word con el formato original. Parecido a un checklist de mantenimiento o una hoja de inspección.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de campo, directa, sin adornos; se usa con guantes y prisa.
+   IDEA: la ficha plastificada colgada en el mural frigorífico, con sus casillas OK / I / C.
+   PICTURE: la propia ficha del mural activo, grande, con el micro encima.
+   COLOUR: blanco de ficha, tinta azul hielo profundo, cian de frío como banda; OK verde, incidencia naranja, corregida azul.
+   TYPE: Barlow Condensed para rótulos de equipo, Barlow para texto. LAYOUT: una columna, barra inferior fija con Descargar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7f9,#0b1620);--card:light-dark(#ffffff,#122230);--ink:light-dark(#0b2230,#e6f1f6);--mut:light-dark(#567080,#8fa9b7);
+--line:light-dark(#d4e0e6,#24394a);--cold:light-dark(#0a6e9c,#2aa3d6);--coldbg:light-dark(#0a6e9c,#0d3550);
+--ok:#1f9d55;--inc:#e0642b;--cor:#2b6fd6;--na:#7a8a94}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:.01em}
+header{background:var(--coldbg);color:#fff;padding:14px max(4vw,14px) 12px}
+header h1{margin:0;font-size:26px;line-height:1.05}
+.hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.hrow input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:16px;flex:1 1 180px}
+.seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.seg button{background:transparent;color:#fff;border:0;padding:10px 14px;font:600 15px Barlow;min-height:44px}
+.seg button.on{background:#fff;color:var(--coldbg)}
+main{max-width:760px;margin:0 auto;padding:0 max(3vw,10px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 15px Barlow;min-height:44px;display:flex;gap:7px;align-items:center}
+.chip.on{border-color:var(--cold);box-shadow:inset 0 0 0 2px var(--cold)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}.dot.part{background:var(--inc)}.dot.full{background:var(--ok)}
+.voice{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--cold);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mic[hidden]{display:none}
+.mic.live{background:var(--inc);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,100,43,.25)}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none}}
+textarea,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--cold);outline-offset:1px}
+#say{min-height:64px;resize:vertical}
+.vbtns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:600 15px Barlow;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--cold);border-color:var(--cold);color:#fff}
+.hint{grid-column:1/-1;color:var(--mut);font-size:14px;margin:0}
+#heard{grid-column:1/-1;margin:0;padding:0;list-style:none;font-size:15px}
+#heard li{padding:3px 0;border-top:1px dashed var(--line)}#heard li:first-child{border:0}
+.part{color:var(--mut);font-style:italic}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.shead{padding:12px 14px;border-bottom:3px solid var(--cold)}
+.shead h2{margin:0;font-size:30px;line-height:1.05}
+.meta{color:var(--mut);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+.row .lb{font-weight:500}
+.tg{display:flex;gap:5px}
+.tg button{width:46px;height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Barlow;cursor:pointer}
+.tg button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tg button.on.i{background:var(--inc);border-color:var(--inc);color:#fff}
+.tg button.on.c{background:var(--cor);border-color:var(--cor);color:#fff}
+.tg button.on.na{background:var(--na);border-color:var(--na);color:#fff}
+.prm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.prm label{font-size:14px;color:var(--mut);display:block}
+.prm .u{display:flex;align-items:center;gap:6px}.prm .u span{white-space:nowrap;font-weight:600}
+.obs{padding:12px 14px;border-top:1px solid var(--line)}
+.obs label,.fe label{font-size:14px;color:var(--mut)}
+.fe{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.fe input{max-width:160px}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.cfg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) auto;gap:6px;margin-top:6px;align-items:center}
+.cfg input{padding:8px}
+.x{border:0;background:none;color:var(--inc);font-size:22px;width:40px;height:40px;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:5}
+.bar .btn{flex:1;max-width:260px}
+#msg{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:6}
+#msg.show{opacity:1}
+.help{font-size:15px}.help code{background:var(--bg);padding:1px 5px;border-radius:5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:9;padding:16px}
+.modal.show{display:grid}.modal>div{background:var(--card);border-radius:14px;padding:18px;max-width:420px}
+@media(max-width:420px){.tg button{width:40px}.row{padding:8px 10px}.cfg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cfg .x{grid-column:2;justify-self:end}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hoja mural · mantenimiento</h1>
+  <div class="hrow">
+    <input id="centro" aria-label="Centro" placeholder="Centro">
+    <input id="oper" aria-label="Operario" placeholder="Operario (tu nombre)" style="flex:1 1 140px">
+    <div class="seg" role="group" aria-label="Columna de visita"><button id="v0">Visita 1</button><button id="v1">Visita 2</button></div>
+  </div>
+</header>
+<main>
+  <nav class="chips" id="chips" aria-label="Murales"></nav>
+
+  <section class="voice">
+    <button class="mic" id="mic" aria-label="Dictar" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
+    <textarea id="say" placeholder="Dicta o escribe: «mural pizzas, todo ok, iluminación incidencia corregida, set 2 grados, observaciones cambiado tubo»"></textarea>
+    <div class="vbtns">
+      <button class="btn pri" id="apply">Aplicar</button>
+      <button class="btn" id="undo">Deshacer</button>
+      <button class="btn" id="helpb">Qué puedo decir</button>
+    </div>
+    <p class="hint" id="hint">En el móvil, toca el cuadro y pulsa el micrófono del teclado para dictar; luego «Aplicar».</p>
+    <ul id="heard" aria-live="polite"></ul>
+  </section>
+
+  <article class="sheet" id="sheet"></article>
+
+  <details>
+    <summary>Configurar centro y murales</summary>
+    <p class="meta">Nombre · Marca y modelo · Nº de serie. Los parámetros por defecto se copian al empezar cada visita.</p>
+    <div id="cfg"></div>
+    <div class="vbtns" style="margin-top:10px">
+      <button class="btn" id="addm">Añadir mural</button>
+      <button class="btn" id="reset">Hoja nueva (borrar visitas)</button>
+    </div>
+  </details>
+</main>
+
+<div class="bar">
+  <button class="btn" id="share">Enviar</button><button class="btn" id="copy">Copiar</button>
+  <button class="btn pri" id="dl">Descargar Word</button>
+</div>
+<div id="msg" role="status"></div>
+<div class="modal" id="modal"><div>
+  <h2 class="cond" style="margin:0 0 6px;font-size:24px">Qué puedo decir</h2>
+  <div class="help">
+    <p><b>Elegir mural:</b> <code>mural pizzas</code>, <code>lactics dos</code>, <code>mural 3</code>, <code>siguiente</code>, <code>anterior</code>.</p>
+    <p><b>Estados:</b> nombre del punto + <code>ok</code> / <code>correcto</code>, <code>incidencia</code>, <code>corregida</code> / <code>reparado</code>, <code>no aplica</code>, <code>borrar</code>. Vale <code>todo ok</code> y varios a la vez: <code>bandeja, evaporador y ventiladores ok</code>.</p>
+    <p><b>Parámetros:</b> <code>set 2 grados</code>, <code>set menos uno coma cinco</code>, <code>intervalo 6 horas</code>, <code>temperatura final 8</code>, <code>tiempo máximo 45</code>.</p>
+    <p><b>Notas:</b> <code>observaciones …</code> lo que digas después se anota con la fecha.</p>
+    <p><b>Columna:</b> <code>visita 1</code> / <code>visita 2</code>.</p>
+  </div>
+  <button class="btn pri" id="closeh" style="width:100%;margin-top:6px">Entendido</button>
+</div></div>
+
+<script type="application/octet-stream" id="tpl">%%TPL%%</script>
+<script>%%JSZIP%%</script>
+<script>
+%%CORE%%
+{
+const KEY='hojaMuralVoz.v1';
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!S||!S.murales) S=newState();
+const undoStack=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function snap(){ undoStack.push(JSON.stringify(S)); if(undoStack.length>40) undoStack.shift(); }
+function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>m.classList.remove('show'),2600); }
+const fmt=x=>String(x).replace('.',',');
+function prog(m){ const v=m.v[S.vis]; const n=v.est.filter(Boolean).length; return n===0?'':n===ITEMS.length?'full':'part'; }
+
+function render(){
+  $('centro').value=S.centro;
+  $('v0').classList.toggle('on',S.vis===0); $('v1').classList.toggle('on',S.vis===1);
+  $('chips').innerHTML=S.murales.map((m,i)=>`<button class="chip${i===S.cur?' on':''}" data-i="${i}"><span class="dot ${prog(m)}"></span>${esc(m.nombre.replace(/^MURAL\s+/i,''))}</button>`).join('');
+  const on=$('chips').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'});
+  const m=S.murales[S.cur]; if(!m){ $('sheet').innerHTML='<p style="padding:14px">Añade un mural en Configurar.</p>'; renderCfg(); return; }
+  const v=m.v[S.vis];
+  const tg=(r,s)=>{ const b=(k,cls,lab,onq)=>`<button class="${cls}${onq?' on':''}" data-r="${r}" data-k="${k}" aria-pressed="${onq}">${lab}</button>`;
+    return `<div class="tg">${b('ok','ok','OK',s==='ok')}${b('i','i','I',s==='i'||s==='ic')}${b('c','c','C',s==='ic'||s==='c')}${b('na','na','–',s==='na')}</div>`; };
+  $('sheet').innerHTML=`<div class="shead"><h2>${esc(m.nombre)}</h2><div class="meta">${esc(m.modelo)} · Nº serie ${esc(m.serie)} · Visita ${S.vis+1}</div></div>
+   <div class="fe"><label for="fecha">Fecha</label><input id="fecha" value="${esc(v.fecha)}" placeholder="dd/mm/aaaa" inputmode="numeric"><button class="btn" id="hoyb">Hoy</button><button class="btn" id="allok">Todo OK</button></div>
+   ${ITEMS.map((it,r)=>`<div class="row"><span class="lb">${it}</span>${tg(r,v.est[r])}</div>`).join('')}
+   <div class="prm">${PARAMS.map((p,i)=>`<div><label for="p${i}">${p.k}</label><div class="u"><input id="p${i}" data-p="${i}" value="${esc(fmt(v.par[i]))}" inputmode="decimal" placeholder="${esc(fmt(m.def[i]||''))}"><span>${p.u}</span></div></div>`).join('')}</div>
+   <div class="obs"><label for="obs">Observaciones / incidencias (comunes a las dos visitas, como en la hoja)</label><textarea id="obs" rows="3">${esc(m.obs)}</textarea></div>`;
+  renderCfg();
+}
+function renderCfg(){
+  $('cfg').innerHTML=S.murales.map((m,i)=>`<div class="cfg"><input data-c="${i}" data-f="nombre" value="${esc(m.nombre)}" aria-label="Nombre"><input data-c="${i}" data-f="modelo" value="${esc(m.modelo)}" aria-label="Modelo"><input data-c="${i}" data-f="serie" value="${esc(m.serie)}" aria-label="Serie"><button class="x" data-del="${i}" aria-label="Quitar mural">×</button></div>
+  <div class="cfg" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px">${PARAMS.map((p,k)=>`<input data-c="${i}" data-d="${k}" value="${esc(fmt(m.def[k]||''))}" aria-label="${p.k} por defecto" placeholder="${p.u}">`).join('')}</div>`).join('');
+}
+function apply(text){
+  text=text.trim(); if(!text) return;
+  snap();
+  const log=interpret(S,text);
+  // une «incidencia» + «corregida» del mismo punto en una línea
+  const out=[]; for(const l of log){ const k=l.split(' → ')[0]; if(out.length && l.includes(' → ') && out[out.length-1].startsWith(k+' → ')) out[out.length-1]=l; else out.push(l); }
+  if(!out.length){ undoStack.pop(); show([`No he entendido: «${text}»`]); return; }
+  save(); render(); show(out);
+}
+function show(lines){ $('heard').innerHTML=lines.map(l=>`<li>${esc(l)}</li>`).join(''); }
+
+$('apply').onclick=()=>{ apply($('say').value); $('say').value=''; };
+$('say').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); $('apply').click(); } });
+$('undo').onclick=()=>{ const p=undoStack.pop(); if(!p){ toast('Nada que deshacer'); return; } S=JSON.parse(p); save(); render(); show(['Deshecho']); };
+$('helpb').onclick=()=>$('modal').classList.add('show');
+$('closeh').onclick=()=>$('modal').classList.remove('show');
+$('modal').onclick=e=>{ if(e.target.id==='modal') $('modal').classList.remove('show'); };
+$('v0').onclick=()=>{ S.vis=0; save(); render(); };
+$('v1').onclick=()=>{ S.vis=1; save(); render(); };
+$('centro').onchange=e=>{ S.centro=e.target.value; save(); };
+$('chips').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ S.cur=+b.dataset.i; save(); render(); } };
+$('sheet').addEventListener('click',e=>{
+  const m=S.murales[S.cur], v=m.v[S.vis];
+  const b=e.target.closest('.tg button');
+  if(b){ snap(); touch(m,S.vis); const r=+b.dataset.r, k=b.dataset.k, s=v.est[r];
+    let n;
+    if(k==='ok') n=s==='ok'?'':'ok';
+    else if(k==='na') n=s==='na'?'':'na';
+    else if(k==='i') n=(s==='i'||s==='ic')?(s==='ic'?'c':''):(s==='c'?'ic':'i');
+    else n=(s==='ic'||s==='c')?(s==='ic'?'i':''):(s==='i'?'ic':'c');
+    v.est[r]=n; save(); render(); return; }
+  if(e.target.id==='hoyb'){ snap(); v.fecha=hoy(); touch(m,S.vis); save(); render(); }
+  if(e.target.id==='allok'){ snap(); touch(m,S.vis); v.est=v.est.map(s=>s==='na'?'na':'ok'); save(); render(); }
+});
+$('sheet').addEventListener('change',e=>{
+  const m=S.murales[S.cur], v=m.v[S.vis], t=e.target;
+  snap();
+  if(t.id==='fecha') v.fecha=t.value.trim();
+  else if(t.dataset.p!=null){ touch(m,S.vis); v.par[+t.dataset.p]=t.value.trim().replace(',','.'); }
+  else if(t.id==='obs') m.obs=t.value;
+  save(); render();
+});
+$('cfg').addEventListener('change',e=>{ const t=e.target, m=S.murales[+t.dataset.c]; if(!m) return;
+  if(t.dataset.f) m[t.dataset.f]=t.value.trim(); else if(t.dataset.d!=null) m.def[+t.dataset.d]=t.value.trim().replace(',','.');
+  save(); render(); });
+$('cfg').addEventListener('click',e=>{ const d=e.target.dataset.del; if(d==null) return;
+  snap(); S.murales.splice(+d,1); S.cur=Math.max(0,Math.min(S.cur,S.murales.length-1)); save(); render(); toast('Mural quitado (Deshacer lo recupera)'); });
+$('addm').onclick=()=>{ snap(); S.murales.push({nombre:'MURAL NUEVO',modelo:'',serie:'',def:DEF_PARAMS.slice(),v:[emptyVisit(),emptyVisit()],obs:''}); S.cur=S.murales.length-1; save(); render(); };
+$('reset').onclick=()=>{ snap(); S.murales.forEach(m=>{ m.v=[emptyVisit(),emptyVisit()]; m.obs=''; }); S.vis=0; S.cur=0; save(); render(); toast('Hoja nueva. Deshacer la recupera.'); };
+
+function resumen(){
+  const L=['HOJA MURAL · CENTRO: '+S.centro+(S.oper?' · Operario: '+S.oper:'')];
+  S.murales.forEach(m=>{ L.push('', m.nombre+' ('+m.modelo+', '+m.serie+')');
+    [0,1].forEach(vi=>{ const v=m.v[vi]; if(!v.fecha && !v.est.some(Boolean)) return;
+      L.push(' Visita '+(vi+1)+' – '+(v.fecha||'sin fecha'));
+      ITEMS.forEach((it,r)=>{ const s=v.est[r]; if(s) L.push('  '+it+': '+({ok:'OK',i:'Incidencia',ic:'Incidencia corregida',c:'Corregida',na:'No aplica'}[s])); });
+      L.push('  '+PARAMS.map((p,i)=>p.k+' '+fmt(v.par[i]||'–')+' '+p.u).join(' · ')); });
+    if(m.obs) L.push(' Observaciones: '+m.obs.replace(/\n/g,' / ')); });
+  return L.join('\n');
+}
+$('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(resumen()); toast('Resumen copiado'); }catch(e){ $('say').value=resumen(); toast('No se pudo copiar: el resumen está en el cuadro de texto'); } };
+
+function b64(s){ const b=atob(s.trim()), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function makeFile(){
+  const z=await buildDocx(JSZip,b64($('tpl').textContent),Object.assign({},S,{centro:S.centro+(S.oper?'          OPERARIO: '+S.oper:'')}));
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const f=(S.murales.find(m=>m.v[S.vis].fecha)||{v:[{fecha:hoy()},{fecha:hoy()}]}).v[S.vis].fecha||hoy();
+  const name=('04 MTO HOJA MURAL - '+S.centro+' - '+f+(S.oper?' - '+S.oper:'')).replace(/[\\/:*?"<>|]+/g,'-')+'.docx';
+  return new File([blob],name,{type:blob.type});
+}
+$('dl').onclick=async()=>{ try{ const f=await makeFile(); const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); toast('Hoja descargada'); }catch(e){ toast('No se pudo generar el Word: '+(e.message||e)); } };
+$('share').onclick=async()=>{ try{ const f=await makeFile();
+  if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:f.name,text:'Hoja mural · '+S.centro}); }
+  else { $('dl').click(); toast('Este móvil no permite compartir archivos: se ha descargado'); } }
+  catch(e){ if(e.name!=='AbortError') toast('No se pudo compartir: '+(e.message||e)); } };
+$('oper').value=S.oper||''; $('oper').onchange=e=>{ S.oper=e.target.value.trim(); save(); };
+
+/* micrófono del navegador (Chrome Android, Safari iPhone) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, want=false;
+function setMic(live){ $('mic').classList.toggle('live',live); $('mic').setAttribute('aria-label',live?'Parar dictado':'Dictar'); }
+if(SR){
+  $('mic').hidden=false;
+  $('hint').textContent='Pulsa el micro y habla. Cada frase se aplica sola al terminar. Vuelve a pulsar para parar.';
+  $('mic').onclick=()=>{
+    if(want){ want=false; rec&&rec.stop(); setMic(false); return; }
+    want=true; rec=new SR(); rec.lang='es-ES'; rec.interimResults=true; rec.continuous=true;
+    rec.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i];
+      if(r.isFinal) apply(r[0].transcript); else $('heard').innerHTML=`<li class="part">${esc(r[0].transcript)}…</li>`; } };
+    rec.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ want=false; toast('Permite el micrófono en el navegador, o usa el micro del teclado'); } };
+    rec.onend=()=>{ if(want){ try{ rec.start(); }catch(_){ want=false; setMic(false);} } else setMic(false); };
+    try{ rec.start(); setMic(true); }catch(e){ want=false; toast('No se pudo iniciar el micro'); }
+  };
+}
+render();
+}
+</script>
+</body>
+</html>
