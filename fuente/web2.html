@@ -170,6 +170,12 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <ul id="missl" style="padding-left:18px"></ul>
   <button class="btn pri" id="missclose" style="width:100%">Volver a la hoja</button>
 </div></div>
+<div class="modal" id="keym"><div style="width:100%">
+  <h2 class="cond" style="margin:0 0 6px;font-size:24px" id="keyt">Clave de la tienda</h2>
+  <p class="meta" id="keyp"></p>
+  <input id="keyi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="keyt" style="margin-bottom:10px">
+  <div class="vbtns"><button class="btn" id="keyc">Cancelar</button><button class="btn pri" id="keyo">Aceptar</button></div>
+</div></div>
 <div class="modal" id="modal"><div>
   <h2 class="cond" style="margin:0 0 6px;font-size:24px">Qué puedo decir</h2>
   <div class="help" id="helptxt"></div>
@@ -239,6 +245,24 @@ loadSheet(TID);
 const b64u=u8=>{ let s=''; u8.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const unb64u=s=>{ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
 async function pipe(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+/* cifrado del enlace: AES-GCM con clave sacada de la contraseña (PBKDF2). Formato: 'k' + salt(16) + iv(12) + cifrado */
+const KDF_IT=200000;
+async function lkey(pass,salt){ const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:KDF_IT,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }
+async function lock(txt,pass){ const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await lkey(pass,salt),new TextEncoder().encode(txt)));
+  const o=new Uint8Array(28+c.length); o.set(salt); o.set(iv,16); o.set(c,28); return 'k'+b64u(o); }
+async function unlock(s,pass){ const u=unb64u(s.slice(1)); if(u.length<29) throw new Error('corto');
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(16,28)},await lkey(pass,u.subarray(0,16)),u.subarray(28))); }
+function addKey(k){ const l=(ls.get('claves')||[]).filter(x=>x!==k); l.unshift(k); ls.set('claves',l.slice(0,10)); }
+function askKey(title,text,val){ return new Promise(res=>{ $('keyt').textContent=title; $('keyp').textContent=text; $('keyi').value=val||''; $('keym').classList.add('show'); setTimeout(()=>$('keyi').focus(),50);
+  const end=v=>{ $('keym').classList.remove('show'); $('keyo').onclick=$('keyc').onclick=$('keyi').onkeydown=null; res(v); };
+  $('keyo').onclick=()=>end($('keyi').value.trim()); $('keyc').onclick=()=>end(null); $('keyi').onkeydown=e=>{ if(e.key==='Enter') end($('keyi').value.trim()); }; }); }
+async function openLocked(s){
+  for(const k of ls.get('claves')||[]){ try{ return await unlock(s,k); }catch(e){} }
+  let msg='Este enlace va protegido. Escribe la clave que te ha dado el encargado. Solo hay que ponerla una vez en este móvil.';
+  for(;;){ const k=await askKey('Clave de la tienda',msg,''); if(k==null) return null;
+    try{ const r=await unlock(s,k); addKey(k); return r; }catch(e){ msg='Clave incorrecta. Revisa mayúsculas y minúsculas y vuelve a intentarlo.'; } } }
 async function encStore(t){
   const h={}; for(const [k,list] of Object.entries(t.hojas)) h[k]=list.map(u=>{ const x=Object.assign({},u); delete x.ref; if(x.def) x.def=x.def.map(()=>''); return x; });
   const u8=new TextEncoder().encode(JSON.stringify({c:t.centro,h}));
@@ -253,8 +277,10 @@ async function decStore(s){
 }
 async function fromHash(){
   const h=location.hash.match(/[#&]t=([A-Za-z0-9_-]+)/); if(!h) return;
-  try{ const d=await decStore(h[1]); let id;
-    for(const [tipo,units] of Object.entries(d.hojas)) if(TMAP[tipo]) id=mergeImport({centro:d.centro,tipo,units});
+  let s=h[1];
+  if(s[0]==='k'){ try{ s=await openLocked(s); }catch(e){ s=null; } if(s==null){ toast('Sin la clave no se puede abrir la tienda'); return; } }
+  try{ const d=await decStore(s); let id;
+    for(const [tipo,units] of Object.entries(d.hojas)) if(Object.hasOwn(TMAP,tipo)&&Array.isArray(units)) id=mergeImport({centro:d.centro,tipo,units});
     const d0=JSON.parse($('defstore').textContent).id;
     if(id&&id!==d0&&!Object.keys(localStorage).some(k=>k.startsWith(P+'s2.'+d0+'.'))){ TIENDAS=TIENDAS.filter(t=>t.id!==d0); ls.set('tiendas2',TIENDAS); }
     history.replaceState(null,'',location.pathname); loadSheet(id); render(); toast('Tienda cargada: '+d.centro);
@@ -396,8 +422,13 @@ $('cfg').addEventListener('click',e=>{ const d=e.target.dataset.del; if(d==null)
   snap(); S.units.splice(+d,1); S.cur=Math.max(0,Math.min(S.cur,S.units.length-1)); save(); render(); toast('Equipo quitado (Deshacer lo recupera)'); });
 $('addm').onclick=()=>{ if(!S) return; snap(); S.units.push(newUnit(T)); S.cur=S.units.length-1; save(); render(); };
 $('reset').onclick=()=>{ if(!S) return; snap(); S.units.forEach(m=>{ m.v=[emptyVisit(T),emptyVisit(T)]; m.obs=''; }); S.vis=0; S.cur=0; save(); render(); show(['Hoja nueva: borradas fechas, marcas, valores y observaciones de '+T.t+' ('+S.units.length+' equipos)']); $('sheet').scrollIntoView({behavior:'smooth'}); toast('Hoja nueva. Deshacer la recupera.'); };
-$('link').onclick=async()=>{ const t=store(); if(!t) return; save(); const u=location.origin+location.pathname+'#t='+await encStore(t);
-  try{ await navigator.clipboard.writeText(u); toast('Enlace copiado: pégalo en WhatsApp al operario'); }
+$('link').onclick=async()=>{ const t=store(); if(!t) return; save();
+  const k=await askKey('Clave del enlace','Los datos de la tienda irán cifrados con esta clave: sin ella, quien vea el enlace no puede leer nada. Puede ser la misma para todos los operarios o una para cada uno. Dásela por otro camino (en persona o por teléfono), no en el mismo mensaje que el enlace. Mínimo 8 caracteres.',ls.get('clave')||'');
+  if(k==null) return; if(k.length<8){ toast('La clave tiene que tener al menos 8 caracteres'); return; }
+  if(!window.crypto||!crypto.subtle){ toast('Este navegador no puede cifrar el enlace'); return; }
+  ls.set('clave',k); addKey(k);
+  const u=location.origin+location.pathname+'#t='+await lock(await encStore(t),k);
+  try{ await navigator.clipboard.writeText(u); toast('Enlace cifrado copiado: pégalo en WhatsApp y dale la clave aparte'); }
   catch(e){ $('say').value=u; toast('Copia el enlace del cuadro de texto'); } };
 $('delt').onclick=()=>{ if(TIENDAS.length<2){ toast('Tiene que quedar al menos una tienda'); return; }
   if($('delt').dataset.sure!==TID){ $('delt').dataset.sure=TID; $('delt').textContent='Pulsa otra vez para quitar '+store().centro; return; }
@@ -452,7 +483,9 @@ function renderTol(){ $('tolb').innerHTML=Object.entries(TOL).map(([u,t])=>`<div
 $('tolb').addEventListener('change',e=>{ const u=e.target.dataset.tol; if(u==null) return; const x=e.target.value.replace(',','.'); if(!ISNUM(x)) return; TOL[u]=TOL[u].a!=null?{a:+x}:{p:+x}; ls.set('tol',TOL); if(LASTCMP) showCmp(LASTCMP); });
 function findStore(c){ const id=slug(c||''); return TIENDAS.find(x=>x.id===id)||TIENDAS.find(x=>x.id.startsWith(id+'-')||id.startsWith(x.id+'-')); }
 function showCmp(d){
-  LASTCMP=d; const TT=TMAP[d.t]; if(!TT){ toast('Tipo de hoja desconocido'); return; }
+  if(!d||typeof d!=='object'||!Array.isArray(d.u)){ toast('La hoja no tiene datos válidos'); return; }
+  d.vis=Math.min(1,Math.max(0,parseInt(d.vis,10)||0)); d.c=String(d.c||''); d.o=String(d.o||'');
+  LASTCMP=d; const TT=Object.hasOwn(TMAP,d.t)?TMAP[d.t]:null; if(!TT){ toast('Tipo de hoja desconocido'); return; }
   const st=findStore(d.c); const refs=st&&st.hojas[d.t]||[];
   const txt=[TT.t+' · '+d.c+(d.o?' · Operario: '+d.o:'')]; let nbad=0;
   const html=d.u.map(u=>{
